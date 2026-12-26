@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { MockProduct } from "@/lib/mock-data";
 
 export default function ProductCard({ product }: { product: MockProduct }) {
@@ -7,7 +8,7 @@ export default function ProductCard({ product }: { product: MockProduct }) {
   const status = soldOut ? "Sold out" : lowStock ? "Low stock" : "In stock";
 
   return (
-    <article className="product-card">
+    <Link className="product-card" href={`/products/${product.id}`} aria-label={`View ${product.name}`}>
       <div className="product-image-wrap">
         {product.imageUrl ? (
           <Image
@@ -29,6 +30,6 @@ export default function ProductCard({ product }: { product: MockProduct }) {
         <p className="product-farm">{product.farmerName} · {product.location}</p>
         <p className="product-price"><strong>{product.priceEtb} ETB</strong><span>/ {product.unit}</span></p>
       </div>
-    </article>
+    </Link>
   );
 }

@@ -81,6 +81,37 @@ button, input, select { font: inherit; }
   .empty-state h3 { @apply mb-1 mt-0 text-[16px] font-semibold; }
   .empty-state p { @apply mb-3 mt-0 text-[12px] text-[#69766a]; }
   .empty-state button { @apply cursor-pointer rounded-full bg-[#285d43] px-4 py-2 text-[11px] font-semibold text-white; }
+  .detail-main { @apply mx-auto w-full max-w-[1120px] flex-1 px-4 pb-7 pt-4 sm:px-7 md:px-10 md:pt-5; }
+  .back-to-market { @apply mb-3 inline-flex items-center gap-1 text-[11px] font-medium text-[#4e6252] hover:text-[#173b2b]; }
+  .back-to-market:first-letter { @apply text-base; }
+  .product-detail-layout { @apply grid gap-4 md:grid-cols-[1fr_1fr] md:items-start md:gap-7; }
+  .detail-image-frame { @apply relative aspect-[1.15/1] overflow-hidden rounded-[14px] bg-[#e9ecdf] md:aspect-[1.15/1]; }
+  .detail-image { @apply object-cover; }
+  .detail-image-fallback { @apply h-full w-full bg-[#e8efdf]; }
+  .detail-content { @apply flex min-w-0 flex-col; }
+  .detail-badges { @apply mb-2 flex items-center gap-2; }
+  .detail-category { @apply rounded-full bg-[#e8efdf] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.04em] text-[#315c42]; }
+  .detail-content h1 { @apply mb-1 mt-0 text-[25px] font-semibold leading-tight tracking-[-0.025em] text-[#183d2c] md:text-[28px]; }
+  .detail-description { @apply mb-2 mt-0 text-[12px] leading-[1.55] text-[#536354]; }
+  .detail-price { @apply mb-3 mt-0 flex flex-wrap items-baseline gap-1.5 text-[11px] text-[#566657]; }
+  .detail-price strong { @apply text-[18px] font-bold text-[#285d43]; }
+  .availability { @apply text-[10px] text-[#667366]; }
+  .grower-card { @apply rounded-[10px] border border-[#e5e7dc] bg-[#fffefa] px-3 py-2.5; }
+  .detail-label { @apply mb-1 mt-0 text-[8px] font-bold uppercase tracking-[0.08em] text-[#657465]; }
+  .grower-name { @apply m-0 text-[13px] font-semibold text-[#244a34]; }
+  .grower-location { @apply mb-0 mt-0.5 text-[10px] text-[#647164]; }
+  .detail-order-area { @apply mt-3; }
+  .detail-order-controls { @apply grid grid-cols-[112px_1fr] gap-2; }
+  .quantity-control { @apply flex h-[38px] items-center justify-between rounded-[8px] border border-[#dce2d8] bg-[#fffefa] px-1.5; }
+  .quantity-control button { @apply flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[16px] text-[#345a40] hover:bg-[#e8efdf] disabled:cursor-not-allowed disabled:text-[#a5ada3]; }
+  .quantity-control span { @apply text-[10px] font-medium text-[#32483a]; }
+  .add-order-button { @apply h-[38px] cursor-pointer rounded-[8px] bg-[#285d43] px-4 text-[11px] font-semibold text-white transition-colors hover:bg-[#204a35] disabled:cursor-not-allowed disabled:bg-[#9ca99c]; }
+  .added-message { @apply mb-0 mt-2 text-[10px] font-medium text-[#285d43]; }
+  .pickup-card { @apply mt-3 rounded-[10px] border border-[#dce6d7] bg-[#eaf1e5] px-3 py-2.5; }
+  .pickup-card-title { @apply mb-1.5 mt-0 flex items-center gap-1.5 text-[11px] font-semibold text-[#2a563c]; }
+  .pickup-card-title svg { @apply h-4 w-4; }
+  .pickup-location { @apply mb-1 mt-0 text-[10px] font-semibold text-[#314d37]; }
+  .pickup-description { @apply mb-0 mt-0 text-[10px] leading-[1.5] text-[#556853]; }
   .site-footer { @apply mt-auto border-t border-[#dbe4d7] bg-[#e8efdf] px-5 text-[#294634] md:px-10; }
   .footer-main { @apply mx-auto grid w-full max-w-[1200px] gap-7 py-8 sm:grid-cols-2 md:grid-cols-[1.5fr_1fr_0.7fr] md:gap-12 md:py-10; }
   .footer-about { @apply max-w-[360px]; }
@@ -111,4 +142,17 @@ button, input, select { font: inherit; }
   .product-title-row { align-items: flex-start; flex-direction: column; gap: 3px; }
   .product-title-row h3 { max-width: 100%; }
   .product-farm { white-space: normal; min-height: 13px; }
+  .detail-main { padding: 9px 8px 16px; }
+  .back-to-market { margin-bottom: 7px; font-size: 10px; }
+  .product-detail-layout { gap: 10px; }
+  .detail-image-frame { aspect-ratio: 1.38 / 1; border-radius: 11px; }
+  .detail-content h1 { font-size: 22px; }
+  .detail-description { margin-bottom: 3px; font-size: 10px; line-height: 1.4; }
+  .detail-price { margin-bottom: 7px; }
+  .detail-price strong { font-size: 16px; }
+  .grower-card { padding: 7px 9px; }
+  .detail-order-area { margin-top: 8px; }
+  .detail-order-controls { grid-template-columns: 104px 1fr; gap: 6px; }
+  .quantity-control, .add-order-button { height: 34px; }
+  .pickup-card { margin-top: 8px; padding: 8px 9px; }
 }

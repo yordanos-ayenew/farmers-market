@@ -5,7 +5,7 @@ export default function SiteFooter() {
     <footer className="site-footer">
       <div className="footer-main">
         <div className="footer-about">
-          <a className="footer-brand" href="#top" aria-label="Farmers Market home">
+          <a className="footer-brand" href="/" aria-label="Farmers Market home">
             <span className="brand-mark"><LeafMark /></span>
             <span>Farmers Market</span>
           </a>
@@ -21,9 +21,9 @@ export default function SiteFooter() {
 
         <div className="footer-column footer-links">
           <h2>Explore</h2>
-          <a href="#market">Browse products</a>
-          <a href="#top">Back to top</a>
-          <a href="#pickup">Pickup ordering</a>
+          <a href="/#market">Browse products</a>
+          <a href="/#top">Back to top</a>
+          <a href="/#pickup">Pickup ordering</a>
         </div>
       </div>
       <div className="footer-bottom">
