@@ -1,6 +1,7 @@
 using FarmersMarket.Api.Data;
 using FarmersMarket.Api.DTOs.OrderDTOs;
 using FarmersMarket.Api.Models;
+using FarmersMarket.Api.Repositories.Interfaces;
 
 namespace FarmersMarket.Api.Services.OrderServices;
 
@@ -8,11 +9,141 @@ public class OrderService : IOrderService
 {
     // Gives the service access to our temporary in-memory order data.
     private readonly OrderDataStore _dataStore;
+    private readonly IProductRepository _productRepository;
 
     // Constructor injection
-    public OrderService(OrderDataStore dataStore)
+    public OrderService(OrderDataStore dataStore,
+        IProductRepository productRepository)
     {
         _dataStore = dataStore;
+        _productRepository = productRepository;
+    }
+
+    public async Task<OrderResponseDto> CreateOrderAsync(
+    Guid customerId,
+    CreateOrderRequestDto request)
+    {
+        if (customerId == Guid.Empty)
+        {
+            throw new ArgumentException("Customer ID is required.");
+        }
+
+        if (request.Items is null || request.Items.Count == 0)
+        {
+            throw new ArgumentException(
+                "An order must contain at least one item.");
+        }
+
+        foreach (var item in request.Items)
+        {
+            if (!item.ProductId.HasValue ||
+                item.ProductId.Value == Guid.Empty)
+            {
+                throw new ArgumentException("Invalid product ID.");
+            }
+
+            if (item.Quantity <= 0)
+            {
+                throw new ArgumentException(
+                    "Quantity must be greater than zero.");
+            }
+        }
+
+        // Combine duplicate product IDs and calculate total quantities.
+        var groupedItems = request.Items
+            .GroupBy(item => item.ProductId!.Value)
+            .Select(group => new
+            {
+                ProductId = group.Key,
+                Quantity = group.Sum(item => item.Quantity)
+            })
+            .ToList();
+
+        var orderItems = new List<OrderItem>();
+        Guid? farmerId = null;
+        decimal totalAmount = 0;
+
+        foreach (var requestedItem in groupedItems)
+        {
+
+            var product = await _productRepository.GetByIdAsync(
+                requestedItem.ProductId);
+
+            if (product is null || !product.IsActive)
+            {
+                throw new KeyNotFoundException(
+                    "Product not found or unavailable.");
+            }
+
+            if (product.StockQuantity < requestedItem.Quantity)
+            {
+                throw new InvalidOperationException(
+                    $"Insufficient stock for {product.Name}.");
+            }
+
+            if (farmerId.HasValue && farmerId.Value != product.FarmerId)
+            {
+                throw new InvalidOperationException(
+                    "All products in an order must belong to the same farmer.");
+            }
+
+            farmerId = product.FarmerId;
+
+            decimal lineTotal =
+                product.PriceEtb * requestedItem.Quantity;
+
+            totalAmount += lineTotal;
+
+            orderItems.Add(new OrderItem
+            {
+                Id = Guid.NewGuid(),
+                ProductId = product.Id,
+                ProductNameSnapshot = product.Name,
+                UnitPriceEtb = product.PriceEtb,
+                Quantity = requestedItem.Quantity,
+                LineTotalEtb = lineTotal
+            });
+        }
+
+        // Deduct inventory after all products have passed validation.
+        foreach (var item in orderItems)
+        {
+            var product = await _productRepository.GetByIdAsync(
+                item.ProductId);
+
+            if (product is null ||
+                !product.IsActive ||
+                product.StockQuantity < item.Quantity)
+            {
+                throw new InvalidOperationException(
+                    "Product availability changed. Please try again.");
+            }
+
+            product.StockQuantity -= item.Quantity;
+
+            await _productRepository.UpdateAsync(product);
+        }
+
+        var order = new Order
+        {
+            Id = Guid.NewGuid(),
+            CustomerId = customerId,
+            FarmerId = farmerId!.Value,
+            Status = OrderStatus.Pending,
+            TotalAmountEtb = totalAmount,
+            CreatedUtc = DateTime.UtcNow,
+            UpdatedUtc = DateTime.UtcNow,
+            Items = orderItems
+        };
+
+        _dataStore.Orders.Add(order);
+
+        foreach (var item in order.Items)
+        {
+            item.OrderId = order.Id;
+        }
+
+        return MapToOrderResponseDto(order);
     }
 
     // Retrieves all orders belonging to a specific customer.
@@ -29,14 +160,15 @@ public class OrderService : IOrderService
     }
 
     // Retrieves one order, but only if it belongs to the specified customer.
-    public Task<OrderResponseDto?> GetCustomerOrderByIdAsync(
-        Guid customerId,
+    public Task<OrderResponseDto?> GetOrderByIdAsync(
+        Guid requestingUserId,
         Guid orderId
     )
     {
         var order = _dataStore.Orders.FirstOrDefault(
             order => order.Id == orderId &&
-                     order.CustomerId == customerId
+                (order.CustomerId == requestingUserId ||
+                    order.FarmerId == requestingUserId)
         );
 
         // Return null when the order doesn't exist or doesn't belong
@@ -145,11 +277,9 @@ public class OrderService : IOrderService
 
     // Allows the customer or assigned farmer to cancel an eligible order.
     public Task<OrderResponseDto> CancelOrderAsync(
-        Guid requestingUserId,
-        Guid orderId
-    )
+    Guid requestingUserId,
+    Guid orderId)
     {
-        // Find the order.
         var order = _dataStore.Orders.FirstOrDefault(
             order => order.Id == orderId
         );
@@ -159,27 +289,33 @@ public class OrderService : IOrderService
             throw new KeyNotFoundException("Order not found.");
         }
 
-        // Only the customer who placed the order or its assigned farmer
-        // can cancel it.
-        if (order.CustomerId != requestingUserId &&
-            order.FarmerId != requestingUserId)
+        bool isCustomer = order.CustomerId == requestingUserId;
+        bool isFarmer = order.FarmerId == requestingUserId;
+
+        if (!isCustomer && !isFarmer)
         {
             throw new UnauthorizedAccessException(
                 "You are not authorized to cancel this order."
             );
         }
 
-        // Only Pending and Confirmed orders can be cancelled.
-        if (order.Status != OrderStatus.Pending &&
-            order.Status != OrderStatus.Confirmed)
+        if (isCustomer && order.Status != OrderStatus.Pending)
         {
             throw new InvalidOperationException(
-                "This order cannot be cancelled."
+                "Customers can only cancel pending orders."
             );
         }
 
-        // Restore stock will be implemented when we integrate
-        // with the Product service.
+        if (isFarmer &&
+            order.Status != OrderStatus.Pending &&
+            order.Status != OrderStatus.Confirmed)
+        {
+            throw new InvalidOperationException(
+                "Farmers can only cancel pending or confirmed orders."
+            );
+        }
+
+        // Stock restoration will be implemented during Product API integration.
 
         order.Status = OrderStatus.Cancelled;
         order.UpdatedUtc = DateTime.UtcNow;

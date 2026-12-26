@@ -4,18 +4,17 @@ namespace FarmersMarket.Api.Services.OrderServices;
 
 public interface IOrderService
 {
-    // Task<OrderResponseDto> CreateOrderAsync(
-    //     Guid customerId,
-    //     CreateOrderRequestDto request
-    // );
-    //* will implement later, after getting product model and services 
+    Task<OrderResponseDto> CreateOrderAsync(
+        Guid customerId,
+        CreateOrderRequestDto request
+    );
 
     Task<List<OrderResponseDto>> GetCustomerOrdersAsync(
         Guid customerId
     );
 
-    Task<OrderResponseDto?> GetCustomerOrderByIdAsync(
-        Guid customerId,
+    Task<OrderResponseDto?> GetOrderByIdAsync(
+        Guid requestingUserId,
         Guid orderId
     );
 

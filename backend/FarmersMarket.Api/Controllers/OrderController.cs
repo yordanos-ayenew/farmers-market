@@ -19,11 +19,11 @@ public class OrdersController : ControllerBase
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<OrderResponseDto>> GetOrderById(
         Guid id,
-        [FromQuery] Guid customerId
+        [FromQuery] Guid requestingUserId
     )
     {
-        var order = await _orderService.GetCustomerOrderByIdAsync(
-            customerId,
+        var order = await _orderService.GetOrderByIdAsync(
+            requestingUserId,
             id
         );
 
@@ -33,6 +33,23 @@ public class OrdersController : ControllerBase
         }
 
         return Ok(order);
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<OrderResponseDto>> CreateOrder(
+        [FromQuery] Guid customerId,
+        [FromBody] CreateOrderRequestDto request)
+    {
+        var order = await _orderService.CreateOrderAsync(
+            customerId,
+            request
+        );
+
+        return CreatedAtAction(
+            nameof(GetOrderById),
+            new { id = order.Id, requestingUserId = customerId },
+            order
+        );
     }
 
     // GET: api/v1/me/orders
@@ -93,22 +110,4 @@ public class OrdersController : ControllerBase
         return Ok(order);
     }
 
-    // POST: api/v1/orders
-    // TODO: Implement after Product API integration.
-    /*
-    [HttpPost]
-    public async Task<ActionResult<OrderResponseDto>> CreateOrder(
-        [FromQuery] Guid customerId,
-        [FromBody] CreateOrderRequestDto request
-    )
-    {
-        var order = await _orderService.CreateOrderAsync(customerId, request);
-
-        return CreatedAtAction(
-            nameof(GetOrderById),
-            new { id = order.Id, customerId },
-            order
-        );
-    }
-*/
 }
