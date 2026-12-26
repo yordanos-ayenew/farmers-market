@@ -2,20 +2,32 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { MockProduct } from "@/lib/mock-data";
+import { addProductToCart } from "@/lib/cart-storage";
 import { PinIcon } from "@/components/icons/market-icons";
 import SiteFooter from "@/components/site-footer";
 import SiteHeader from "@/components/site-header";
 
 function QuantityOrderControl({ product }: { product: MockProduct }) {
+  const router = useRouter();
   const [quantity, setQuantity] = useState(1);
-  const [added, setAdded] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const soldOut = product.stockQuantity <= 0;
 
   function updateQuantity(nextQuantity: number) {
     setQuantity(Math.min(product.stockQuantity, Math.max(1, nextQuantity)));
-    setAdded(false);
+    setError(null);
+  }
+
+  function addToOrder() {
+    const message = addProductToCart(product, quantity);
+    if (message) {
+      setError(message);
+      return;
+    }
+    router.push("/order");
   }
 
   return (
@@ -26,11 +38,11 @@ function QuantityOrderControl({ product }: { product: MockProduct }) {
           <span>{quantity} {product.unit}</span>
           <button type="button" aria-label="Increase quantity" disabled={soldOut || quantity >= product.stockQuantity} onClick={() => updateQuantity(quantity + 1)}>+</button>
         </div>
-        <button className="add-order-button" type="button" disabled={soldOut} onClick={() => setAdded(true)}>
-          {soldOut ? "Sold out" : added ? "Added to order" : "Add to order"}
+        <button className="add-order-button" type="button" disabled={soldOut} onClick={addToOrder}>
+          {soldOut ? "Sold out" : "Add to order"}
         </button>
       </div>
-      {added && <p className="added-message" role="status">{quantity} {product.unit} of {product.name} added to your order.</p>}
+      {error && <p className="added-message" role="alert">{error}</p>}
     </div>
   );
 }

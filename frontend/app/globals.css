@@ -112,6 +112,57 @@ button, input, select { font: inherit; }
   .pickup-card-title svg { @apply h-4 w-4; }
   .pickup-location { @apply mb-1 mt-0 text-[10px] font-semibold text-[#314d37]; }
   .pickup-description { @apply mb-0 mt-0 text-[10px] leading-[1.5] text-[#556853]; }
+  .order-main { @apply mx-auto w-full max-w-[1120px] flex-1 px-4 pb-8 pt-4 sm:px-7 md:px-10 md:pt-5; }
+  .continue-shopping { @apply text-[10px] font-medium text-[#426049] hover:text-[#173b2b]; }
+  .order-page-heading { @apply mb-4 mt-2; }
+  .order-page-heading h1 { @apply mb-1 mt-0 text-[25px] font-semibold tracking-[-0.025em] md:text-[28px]; }
+  .order-page-heading p { @apply m-0 text-[11px] text-[#69766a]; }
+  .order-review-layout { @apply grid gap-3 md:grid-cols-[minmax(0,2fr)_minmax(220px,0.85fr)] md:items-start md:gap-4; }
+  .order-review-primary, .confirmation-order-column { @apply flex min-w-0 flex-col gap-3; }
+  .order-items-card, .order-summary-card, .confirmation-success-card, .confirmation-items-card { @apply rounded-[10px] border border-[#e3e5da] bg-[#fffefa]; }
+  .order-items-card, .confirmation-items-card { @apply px-3; }
+  .order-group-heading { @apply border-b border-[#e9eae2] py-2.5; }
+  .order-group-heading h2 { @apply m-0 text-[12px] font-semibold text-[#244632]; }
+  .order-group-heading p { @apply mb-0 mt-1 text-[9px] text-[#737d70]; }
+  .order-line-list { @apply divide-y divide-[#ecece5]; }
+  .order-line { @apply flex min-w-0 items-center gap-2.5 py-2; }
+  .order-line-image { @apply relative h-[46px] w-[54px] shrink-0 overflow-hidden rounded-[6px] bg-[#e8efdf]; }
+  .order-line-image img { @apply object-cover; }
+  .order-line-copy { @apply min-w-0 flex-1; }
+  .order-line-copy h3 { @apply m-0 truncate text-[10px] font-semibold text-[#274633]; }
+  .order-line-copy p { @apply mb-0 mt-1 text-[9px] text-[#69766a]; }
+  .order-line-end { @apply flex shrink-0 flex-col items-end gap-1; }
+  .order-line-end strong { @apply text-[10px] font-semibold text-[#315c42]; }
+  .order-line-end button { @apply cursor-pointer text-[8px] text-[#778175] underline-offset-2 hover:underline; }
+  .order-summary-card { @apply p-3; }
+  .order-summary-card h2 { @apply mb-3 mt-0 text-[12px] font-semibold; }
+  .order-total-row, .confirmation-total { @apply flex items-center justify-between border-b border-[#e9eae2] pb-3 text-[10px] text-[#5f6c60]; }
+  .order-total-row strong, .confirmation-total strong { @apply text-[16px] font-bold text-[#315c42]; }
+  .place-order-button { @apply mt-3 h-[36px] w-full cursor-pointer rounded-[7px] bg-[#285d43] text-[10px] font-semibold text-white hover:bg-[#204a35] disabled:cursor-wait disabled:opacity-70; }
+  .payment-note { @apply mb-0 mt-2 text-center text-[8px] text-[#788174]; }
+  .order-error { @apply rounded-md bg-[#fff1e9] p-2 text-[9px] text-[#8a3e25]; }
+  .order-pickup-card { @apply mt-0; }
+  .order-loading { @apply rounded-lg bg-[#fffefa] p-6 text-center text-[11px] text-[#69766a]; }
+  .order-empty-state { @apply flex min-h-[250px] flex-col items-center justify-center rounded-xl border border-dashed border-[#d5ddcf] bg-[#fffefa] px-5 text-center; }
+  .order-empty-state h2, .order-empty-state h1 { @apply mb-1 mt-0 text-[17px] font-semibold; }
+  .order-empty-state p { @apply mb-3 mt-0 max-w-[300px] text-[11px] text-[#69766a]; }
+  .order-empty-state > a { @apply rounded-full bg-[#285d43] px-4 py-2 text-[10px] font-semibold text-white; }
+  .confirmation-main { @apply pt-4; }
+  .confirmation-kicker { @apply mb-2 mt-1 text-[8px] font-bold uppercase tracking-[0.08em] text-[#5c755b]; }
+  .confirmation-layout { @apply grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-start md:gap-4; }
+  .confirmation-success-card { @apply p-4 md:p-5; }
+  .success-check { @apply mb-2 flex h-7 w-7 items-center justify-center rounded-full bg-[#e4efdc] text-[15px] font-bold text-[#386745]; }
+  .confirmation-success-card h1 { @apply mb-1 mt-0 text-[22px] font-semibold tracking-[-0.02em] text-[#244632]; }
+  .confirmation-success-card > p { @apply mb-3 mt-0 max-w-[380px] text-[10px] leading-[1.5] text-[#647164]; }
+  .confirmation-id-row { @apply flex items-center justify-between border-t border-[#e9eae2] py-2; }
+  .confirmation-id-row strong { @apply text-[12px] text-[#315c42]; }
+  .pending-badge { @apply rounded-full bg-[#fff0d2] px-2 py-1 text-[8px] font-semibold text-[#78551c]; }
+  .confirmation-actions { @apply mt-1 flex gap-2; }
+  .primary-small-link, .secondary-small-link { @apply rounded-md px-3 py-2 text-[9px] font-semibold; }
+  .primary-small-link { @apply bg-[#285d43] text-white; }
+  .secondary-small-link { @apply border border-[#d9dfd4] text-[#35563d]; }
+  .confirmation-line { @apply py-2; }
+  .confirmation-total { @apply mx-3 pb-2.5 pt-2; }
   .site-footer { @apply mt-auto border-t border-[#dbe4d7] bg-[#e8efdf] px-5 text-[#294634] md:px-10; }
   .footer-main { @apply mx-auto grid w-full max-w-[1200px] gap-7 py-8 sm:grid-cols-2 md:grid-cols-[1.5fr_1fr_0.7fr] md:gap-12 md:py-10; }
   .footer-about { @apply max-w-[360px]; }
@@ -155,4 +206,27 @@ button, input, select { font: inherit; }
   .detail-order-controls { grid-template-columns: 104px 1fr; gap: 6px; }
   .quantity-control, .add-order-button { height: 34px; }
   .pickup-card { margin-top: 8px; padding: 8px 9px; }
+  .order-main { padding: 11px 9px 16px; }
+  .order-page-heading { margin-bottom: 9px; margin-top: 7px; }
+  .order-page-heading h1 { font-size: 20px; }
+  .order-page-heading p { font-size: 9px; line-height: 1.45; }
+  .order-review-layout, .confirmation-layout { gap: 8px; }
+  .order-review-primary, .confirmation-order-column { gap: 8px; }
+  .order-items-card, .confirmation-items-card { padding-inline: 8px; }
+  .order-group-heading { padding-block: 8px; }
+  .order-line { gap: 7px; padding-block: 7px; }
+  .order-line-image { height: 42px; width: 48px; }
+  .order-line-copy h3, .order-line-end strong { font-size: 9px; }
+  .order-summary-card { padding: 9px; }
+  .order-summary-card h2 { margin-bottom: 8px; }
+  .place-order-button { margin-top: 8px; height: 32px; }
+  .payment-note { font-size: 7px; }
+  .confirmation-kicker { margin-top: 0; }
+  .confirmation-success-card { padding: 10px; }
+  .confirmation-success-card h1 { font-size: 18px; }
+  .confirmation-success-card > p { font-size: 9px; margin-bottom: 8px; }
+  .success-check { height: 24px; width: 24px; }
+  .confirmation-actions { flex-direction: column; }
+  .confirmation-actions a { text-align: center; }
+  .confirmation-total { margin-inline: 8px; }
 }
