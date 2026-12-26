@@ -1,3 +1,6 @@
+using FarmersMarket.Api.Data;
+using FarmersMarket.Api.Services.OrderServices;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -6,6 +9,10 @@ builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+// Order services
+builder.Services.AddSingleton<OrderDataStore>();
+builder.Services.AddScoped<IOrderService, OrderService>();
 
 var app = builder.Build();
 
