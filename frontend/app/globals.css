@@ -81,7 +81,17 @@ button, input, select { font: inherit; }
   .empty-state h3 { @apply mb-1 mt-0 text-[16px] font-semibold; }
   .empty-state p { @apply mb-3 mt-0 text-[12px] text-[#69766a]; }
   .empty-state button { @apply cursor-pointer rounded-full bg-[#285d43] px-4 py-2 text-[11px] font-semibold text-white; }
-  .site-footer { @apply mt-auto flex min-h-[42px] items-center justify-between bg-[#e8efdf] px-5 text-[9px] text-[#395640] md:px-10; }
+  .site-footer { @apply mt-auto border-t border-[#dbe4d7] bg-[#e8efdf] px-5 text-[#294634] md:px-10; }
+  .footer-main { @apply mx-auto grid w-full max-w-[1200px] gap-7 py-8 sm:grid-cols-2 md:grid-cols-[1.5fr_1fr_0.7fr] md:gap-12 md:py-10; }
+  .footer-about { @apply max-w-[360px]; }
+  .footer-brand { @apply inline-flex items-center gap-2 text-[14px] font-bold tracking-[-0.02em]; }
+  .footer-about > p { @apply mb-0 mt-3 max-w-[330px] text-[11px] leading-5 text-[#566a58]; }
+  .footer-column { @apply flex flex-col items-start gap-2; }
+  .footer-column h2 { @apply mb-1 mt-0 text-[11px] font-bold uppercase tracking-[0.08em] text-[#285d43]; }
+  .footer-column p, .footer-links a { @apply m-0 flex items-center gap-1.5 text-[11px] leading-4 text-[#526653]; }
+  .footer-column p svg { @apply h-3.5 w-3.5 shrink-0; }
+  .footer-links a { @apply transition-colors hover:text-[#173b2b] hover:underline; }
+  .footer-bottom { @apply mx-auto flex w-full max-w-[1200px] flex-col gap-2 border-t border-[#d0ddce] py-3 text-[9px] text-[#607361] sm:flex-row sm:items-center sm:justify-between; }
 }
 
 @media (max-width: 639px) {
