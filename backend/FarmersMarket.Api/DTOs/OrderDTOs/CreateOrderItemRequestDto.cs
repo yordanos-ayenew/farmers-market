@@ -1,4 +1,4 @@
-namespace FarmersMarket.Api.DTOs.OrderDtos;
+namespace FarmersMarket.Api.DTOs.OrderDTOs;
 
 public class CreateOrderItemRequestDto
 {
