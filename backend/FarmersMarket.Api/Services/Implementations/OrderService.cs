@@ -137,12 +137,12 @@ public class OrderService : IOrderService
             Items = orderItems
         };
 
-       await _orderRepository.AddAsync(order);
-
         foreach (var item in order.Items)
         {
             item.OrderId = order.Id;
         }
+        
+       await _orderRepository.AddAsync(order);
 
         return MapToOrderResponseDto(order);
     }
