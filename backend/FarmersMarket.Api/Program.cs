@@ -5,7 +5,6 @@ using FarmersMarket.Api.Repositories.Implementations;
 using FarmersMarket.Api.Repositories.Interfaces;
 using FarmersMarket.Api.Services.Implementations;
 using FarmersMarket.Api.Services.Interfaces;
-using FarmersMarket.Api.Services.OrderServices;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
@@ -53,6 +52,7 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 
 var jwtSettings = builder.Configuration.GetSection("Jwt");
 var jwtKey = jwtSettings["Key"]

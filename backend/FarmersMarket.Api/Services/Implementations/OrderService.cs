@@ -2,20 +2,21 @@ using FarmersMarket.Api.Data;
 using FarmersMarket.Api.DTOs.OrderDTOs;
 using FarmersMarket.Api.Models;
 using FarmersMarket.Api.Repositories.Interfaces;
+using FarmersMarket.Api.Services.Interfaces;
 
-namespace FarmersMarket.Api.Services.OrderServices;
+namespace FarmersMarket.Api.Services.Implementations;
 
 public class OrderService : IOrderService
 {
     // Gives the service access to our temporary in-memory order data.
-    private readonly OrderDataStore _dataStore;
+    private readonly IOrderRepository _orderRepository;
     private readonly IProductRepository _productRepository;
 
     // Constructor injection
-    public OrderService(OrderDataStore dataStore,
+    public OrderService(IOrderRepository orderRepository,
         IProductRepository productRepository)
     {
-        _dataStore = dataStore;
+        _orderRepository = orderRepository;
         _productRepository = productRepository;
     }
 
@@ -136,7 +137,7 @@ public class OrderService : IOrderService
             Items = orderItems
         };
 
-        _dataStore.Orders.Add(order);
+       await _orderRepository.AddAsync(order);
 
         foreach (var item in order.Items)
         {
@@ -147,62 +148,51 @@ public class OrderService : IOrderService
     }
 
     // Retrieves all orders belonging to a specific customer.
-    public Task<List<OrderResponseDto>> GetCustomerOrdersAsync(
-        Guid customerId
-    )
+   public async Task<List<OrderResponseDto>> GetCustomerOrdersAsync(
+    Guid customerId)
     {
-        var orders = _dataStore.Orders
-            .Where(order => order.CustomerId == customerId)
+        var orders = await _orderRepository.GetByCustomerIdAsync(customerId);
+
+        return orders
             .Select(MapToOrderResponseDto)
             .ToList();
-
-        return Task.FromResult(orders);
     }
 
     // Retrieves one order, but only if it belongs to the specified customer.
-    public Task<OrderResponseDto?> GetOrderByIdAsync(
+    public async Task<OrderResponseDto?> GetOrderByIdAsync(
         Guid requestingUserId,
-        Guid orderId
-    )
+        Guid orderId)
     {
-        var order = _dataStore.Orders.FirstOrDefault(
-            order => order.Id == orderId &&
-                (order.CustomerId == requestingUserId ||
-                    order.FarmerId == requestingUserId)
-        );
+        var order = await _orderRepository.GetByIdAsync(orderId);
 
-        // Return null when the order doesn't exist or doesn't belong
-        // to this customer.
-        var response = order is null
-            ? null
-            : MapToOrderResponseDto(order);
+        if (order is null ||
+            (order.CustomerId != requestingUserId &&
+            order.FarmerId != requestingUserId))
+        {
+            return null;
+        }
 
-        return Task.FromResult(response);
+        return MapToOrderResponseDto(order);
     }
 
     // Retrieves all orders assigned to a specific farmer.
-    public Task<List<OrderResponseDto>> GetFarmerOrdersAsync(
-        Guid farmerId
-    )
+    public async Task<List<OrderResponseDto>> GetFarmerOrdersAsync(
+        Guid farmerId)
     {
-        var orders = _dataStore.Orders
-            .Where(order => order.FarmerId == farmerId)
+        var orders = await _orderRepository.GetByFarmerIdAsync(farmerId);
+
+        return orders
             .Select(MapToOrderResponseDto)
             .ToList();
-
-        return Task.FromResult(orders);
     }
-
     // Allows the assigned farmer to confirm a pending order.
-    public Task<OrderResponseDto> ConfirmOrderAsync(
+    public async Task<OrderResponseDto> ConfirmOrderAsync(
         Guid farmerId,
         Guid orderId
     )
     {
         // Find the order using its ID.
-        var order = _dataStore.Orders.FirstOrDefault(
-            order => order.Id == orderId
-        );
+        var order = await _orderRepository.GetByIdAsync(orderId);
 
         // Check whether the order exists.
         if (order is null)
@@ -230,20 +220,21 @@ public class OrderService : IOrderService
         order.Status = OrderStatus.Confirmed;
         order.UpdatedUtc = DateTime.UtcNow;
 
+        // Persist the updated order through the repository.
+        await _orderRepository.UpdateAsync(order);
+
         // Return the updated order as a response DTO.
-        return Task.FromResult(MapToOrderResponseDto(order));
+        return MapToOrderResponseDto(order);
     }
 
     // Allows the assigned farmer to complete a confirmed order.
-    public Task<OrderResponseDto> CompleteOrderAsync(
+    public async Task<OrderResponseDto> CompleteOrderAsync(
         Guid farmerId,
         Guid orderId
     )
     {
         // Find the order using its ID.
-        var order = _dataStore.Orders.FirstOrDefault(
-            order => order.Id == orderId
-        );
+        var order = await _orderRepository.GetByIdAsync(orderId);
 
         // Check whether the order exists.
         if (order is null)
@@ -271,18 +262,18 @@ public class OrderService : IOrderService
         order.Status = OrderStatus.Completed;
         order.UpdatedUtc = DateTime.UtcNow;
 
+        await _orderRepository.UpdateAsync(order);
+
         // Return the updated order as a response DTO.
-        return Task.FromResult(MapToOrderResponseDto(order));
+       return MapToOrderResponseDto(order);
     }
 
     // Allows the customer or assigned farmer to cancel an eligible order.
-    public Task<OrderResponseDto> CancelOrderAsync(
+    public async Task<OrderResponseDto> CancelOrderAsync(
     Guid requestingUserId,
     Guid orderId)
     {
-        var order = _dataStore.Orders.FirstOrDefault(
-            order => order.Id == orderId
-        );
+        var order = await _orderRepository.GetByIdAsync(orderId);
 
         if (order is null)
         {
@@ -315,12 +306,12 @@ public class OrderService : IOrderService
             );
         }
 
-        // Stock restoration will be implemented during Product API integration.
-
         order.Status = OrderStatus.Cancelled;
         order.UpdatedUtc = DateTime.UtcNow;
 
-        return Task.FromResult(MapToOrderResponseDto(order));
+        await _orderRepository.UpdateAsync(order);
+
+        return MapToOrderResponseDto(order);
     }
 
     // Converts our internal Order model into the DTO returned by the API.

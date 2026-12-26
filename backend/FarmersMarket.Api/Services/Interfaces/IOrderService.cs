@@ -1,6 +1,6 @@
 using FarmersMarket.Api.DTOs.OrderDTOs;
 
-namespace FarmersMarket.Api.Services.OrderServices;
+namespace FarmersMarket.Api.Services.Interfaces;
 
 public interface IOrderService
 {
