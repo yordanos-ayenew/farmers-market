@@ -306,6 +306,31 @@ public class OrderService : IOrderService
             );
         }
 
+       // Retrieve all products before changing stock.
+        var productsToRestore = new List<(Product Product, int Quantity)>();
+
+        foreach (var item in order.Items)
+        {
+            var product = await _productRepository.GetByIdAsync(item.ProductId);
+
+            if (product is null)
+            {
+                throw new InvalidOperationException(
+                    $"Product {item.ProductId} could not be found. Cancellation cannot proceed.");
+            }
+
+            productsToRestore.Add((product, item.Quantity));
+        }
+
+        // Restore the stock for every product.
+        foreach (var entry in productsToRestore)
+        {
+            entry.Product.StockQuantity += entry.Quantity;
+
+            await _productRepository.UpdateAsync(entry.Product);
+        }
+
+        // Update the order status.
         order.Status = OrderStatus.Cancelled;
         order.UpdatedUtc = DateTime.UtcNow;
 
