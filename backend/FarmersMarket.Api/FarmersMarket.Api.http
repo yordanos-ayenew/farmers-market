@@ -1,6 +1,43 @@
-@FarmersMarket.Api_HostAddress = http://localhost:5251
+@host = http://localhost:5251
 
-GET {{FarmersMarket.Api_HostAddress}}/weatherforecast/
+### Register customer
+POST {{host}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Dawit Bekele",
+  "email": "dawit@example.com",
+  "password": "Password123!",
+  "location": "Addis Ababa"
+}
+
+### Login (seeded farmer: abebe@example.com / customer: aster@example.com)
+POST {{host}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "abebe@example.com",
+  "password": "Farmers@123"
+}
+
+### Browse products
+GET {{host}}/api/v1/products?page=1&pageSize=10
 Accept: application/json
 
-###
+### Farmer products (replace TOKEN)
+GET {{host}}/api/v1/me/products
+Authorization: Bearer TOKEN
+
+### Create order (Customer TOKEN)
+POST {{host}}/api/v1/orders
+Authorization: Bearer TOKEN
+Content-Type: application/json
+
+{
+  "items": [
+    {
+      "productId": "40000000-0000-0000-0000-000000000001",
+      "quantity": 2
+    }
+  ]
+}

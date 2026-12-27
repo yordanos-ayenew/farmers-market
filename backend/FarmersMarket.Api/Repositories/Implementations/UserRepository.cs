@@ -1,37 +1,42 @@
 using FarmersMarket.Api.Data;
 using FarmersMarket.Api.Models;
 using FarmersMarket.Api.Repositories.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace FarmersMarket.Api.Repositories.Implementations;
 
 public class UserRepository : IUserRepository
 {
-    private readonly InMemoryDataStore _store;
+    private readonly AppDbContext _db;
 
-    public UserRepository(InMemoryDataStore store)
+    public UserRepository(AppDbContext db)
     {
-        _store = store;
+        _db = db;
     }
 
     public Task<User?> GetByIdAsync(Guid id)
     {
-        var user = _store.Users.FirstOrDefault(u => u.Id == id);
-
-        return Task.FromResult(user);
+        return _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == id);
     }
 
     public Task<User?> GetByEmailAsync(string email)
     {
-        var user = _store.Users.FirstOrDefault(
-            u => u.Email.Equals(email, StringComparison.OrdinalIgnoreCase));
-
-        return Task.FromResult(user);
+        var normalized = email.Trim().ToLowerInvariant();
+        return _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Email == normalized);
     }
 
-    public Task AddAsync(User user)
+    public Task<Dictionary<Guid, User>> GetByIdsAsync(IEnumerable<Guid> ids)
     {
-        _store.Users.Add(user);
+        var idList = ids.Distinct().ToList();
+        return _db.Users
+            .AsNoTracking()
+            .Where(u => idList.Contains(u.Id))
+            .ToDictionaryAsync(u => u.Id);
+    }
 
-        return Task.CompletedTask;
+    public async Task AddAsync(User user)
+    {
+        _db.Users.Add(user);
+        await _db.SaveChangesAsync();
     }
 }

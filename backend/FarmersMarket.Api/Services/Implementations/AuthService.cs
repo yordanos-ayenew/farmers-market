@@ -5,6 +5,7 @@ using FarmersMarket.Api.DTOs.AuthDTOs;
 using FarmersMarket.Api.Models;
 using FarmersMarket.Api.Repositories.Interfaces;
 using FarmersMarket.Api.Services.Interfaces;
+using FarmersMarket.Api.Validation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 
@@ -28,24 +29,26 @@ public class AuthService : IAuthService
 
     public async Task<AuthResponseDto> RegisterAsync(RegisterRequestDto request)
     {
-        if (!Enum.IsDefined(typeof(UserRole), request.Role) ||
-            request.Role == UserRole.Admin)
-        {
-            throw new InvalidOperationException("Invalid registration role.");
-        }
-
-        var existingUser = await _userRepository.GetByEmailAsync(request.Email);
+        var email = request.Email.Trim().ToLowerInvariant();
+        var existingUser = await _userRepository.GetByEmailAsync(email);
 
         if (existingUser is not null)
         {
-            throw new InvalidOperationException("Email is already registered.");
+            throw new AppException(
+                StatusCodes.Status409Conflict,
+                ErrorCodes.DuplicateAccount,
+                "An account with this email already exists.");
         }
 
+        // Public registration always creates a Customer account.
         var user = new User
         {
+            Id = Guid.NewGuid(),
             FullName = request.FullName.Trim(),
-            Email = request.Email.Trim().ToLowerInvariant(),
-            Role = request.Role
+            Email = email,
+            Role = UserRole.Customer,
+            Location = string.IsNullOrWhiteSpace(request.Location) ? null : request.Location.Trim(),
+            CreatedUtc = DateTime.UtcNow
         };
 
         user.PasswordHash = _passwordHasher.HashPassword(user, request.Password);
@@ -57,11 +60,14 @@ public class AuthService : IAuthService
 
     public async Task<AuthResponseDto> LoginAsync(LoginRequestDto request)
     {
-        var user = await _userRepository.GetByEmailAsync(request.Email.Trim());
+        var user = await _userRepository.GetByEmailAsync(request.Email);
 
         if (user is null)
         {
-            throw new UnauthorizedAccessException("Invalid email or password.");
+            throw new AppException(
+                StatusCodes.Status401Unauthorized,
+                ErrorCodes.InvalidCredentials,
+                "Invalid email or password.");
         }
 
         var result = _passwordHasher.VerifyHashedPassword(
@@ -71,7 +77,10 @@ public class AuthService : IAuthService
 
         if (result == PasswordVerificationResult.Failed)
         {
-            throw new UnauthorizedAccessException("Invalid email or password.");
+            throw new AppException(
+                StatusCodes.Status401Unauthorized,
+                ErrorCodes.InvalidCredentials,
+                "Invalid email or password.");
         }
 
         return GenerateToken(user);
@@ -80,15 +89,13 @@ public class AuthService : IAuthService
     private AuthResponseDto GenerateToken(User user)
     {
         var jwtSettings = _configuration.GetSection("Jwt");
-
         var key = jwtSettings["Key"]
             ?? throw new InvalidOperationException("JWT key is missing.");
 
-        var issuer = jwtSettings["Issuer"];
-        var audience = jwtSettings["Audience"];
-
-        var expiresUtc = DateTime.UtcNow.AddMinutes(
-            double.Parse(jwtSettings["ExpiresInMinutes"] ?? "60"));
+        var expiresMinutes = double.TryParse(jwtSettings["ExpiresInMinutes"], out var parsed)
+            ? parsed
+            : 60;
+        var expiresUtc = DateTime.UtcNow.AddMinutes(expiresMinutes);
 
         var claims = new[]
         {
@@ -98,16 +105,12 @@ public class AuthService : IAuthService
             new Claim(ClaimTypes.Role, user.Role.ToString())
         };
 
-        var securityKey = new SymmetricSecurityKey(
-            Encoding.UTF8.GetBytes(key));
-
-        var credentials = new SigningCredentials(
-            securityKey,
-            SecurityAlgorithms.HmacSha256);
+        var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key));
+        var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
         var token = new JwtSecurityToken(
-            issuer,
-            audience,
+            jwtSettings["Issuer"],
+            jwtSettings["Audience"],
             claims,
             expires: expiresUtc,
             signingCredentials: credentials);
@@ -118,6 +121,7 @@ public class AuthService : IAuthService
             FullName = user.FullName,
             Email = user.Email,
             Role = user.Role,
+            Location = user.Location,
             Token = new JwtSecurityTokenHandler().WriteToken(token),
             ExpiresUtc = expiresUtc
         };

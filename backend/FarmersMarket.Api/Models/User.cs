@@ -12,5 +12,7 @@ public class User
 
     public UserRole Role { get; set; }
 
+    public string? Location { get; set; }
+
     public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
 }

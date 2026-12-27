@@ -10,6 +10,8 @@ public class OrderItem
 
     public string ProductNameSnapshot { get; set; } = string.Empty;
 
+    public string Unit { get; set; } = "kg";
+
     public decimal UnitPriceEtb { get; set; }
 
     public int Quantity { get; set; }

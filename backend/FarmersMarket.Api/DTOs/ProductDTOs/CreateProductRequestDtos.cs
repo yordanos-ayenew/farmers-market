@@ -9,7 +9,15 @@ public class CreateProductRequestDto
     public string Name { get; set; } = string.Empty;
 
     [MaxLength(500)]
-    public string Description { get; set; } = string.Empty;
+    public string? Description { get; set; }
+
+    [Required]
+    [MaxLength(50)]
+    public string Category { get; set; } = string.Empty;
+
+    [Required]
+    [MaxLength(20)]
+    public string Unit { get; set; } = "kg";
 
     [Range(0.01, double.MaxValue)]
     public decimal PriceEtb { get; set; }
@@ -17,9 +25,8 @@ public class CreateProductRequestDto
     [Range(0, int.MaxValue)]
     public int StockQuantity { get; set; }
 
-    [Required]
-    [MaxLength(50)]
-    public string Category { get; set; } = string.Empty;
+    public bool IsActive { get; set; } = true;
 
+    [MaxLength(500)]
     public string? ImageUrl { get; set; }
 }

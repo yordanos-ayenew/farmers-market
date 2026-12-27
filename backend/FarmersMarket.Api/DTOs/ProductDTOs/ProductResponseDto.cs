@@ -16,6 +16,8 @@ public class ProductResponseDto
 
     public string Category { get; set; } = string.Empty;
 
+    public string Unit { get; set; } = "kg";
+
     public string? ImageUrl { get; set; }
 
     public bool IsActive { get; set; }

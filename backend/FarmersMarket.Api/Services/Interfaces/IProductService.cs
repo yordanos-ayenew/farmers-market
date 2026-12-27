@@ -1,14 +1,19 @@
+using FarmersMarket.Api.DTOs.Common;
 using FarmersMarket.Api.DTOs.ProductDTOs;
 
 namespace FarmersMarket.Api.Services.Interfaces;
 
 public interface IProductService
 {
-    Task<IEnumerable<ProductResponseDto>> GetAllAsync();
+    Task<PageResponseDto<ProductResponseDto>> GetProductsAsync(
+        ProductQueryDto query,
+        Guid? farmerId,
+        bool activeOnly);
 
-    Task<ProductResponseDto?> GetByIdAsync(Guid id);
-
-    Task<IEnumerable<ProductResponseDto>> GetByFarmerIdAsync(Guid farmerId);
+    Task<ProductResponseDto> GetByIdAsync(
+        Guid id,
+        Guid? currentUserId,
+        bool isAdmin);
 
     Task<ProductResponseDto> CreateAsync(
         Guid farmerId,
@@ -20,5 +25,8 @@ public interface IProductService
         bool isAdmin,
         UpdateProductRequestDto request);
 
-    Task DeleteAsync(Guid productId, Guid userId, bool isAdmin);
+    Task DeactivateAsync(
+        Guid productId,
+        Guid userId,
+        bool isAdmin);
 }

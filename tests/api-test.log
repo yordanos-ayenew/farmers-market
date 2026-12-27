@@ -1,0 +1,34 @@
+FarmersMarket.Api test run: 2026-12-27 00:24:08
+Base URL: http://localhost:5251
+
+[PASS] GET /api/v1/products - status=200 totalCount=6 pageSize=10
+[PASS] GET /api/v1/products filter - status=200 matches=1
+[PASS] GET /api/v1/products/{missing} - status=404 code=PRODUCT_NOT_FOUND
+[PASS] POST /api/v1/auth/register validation - status=400 code=VALIDATION_FAILED
+[PASS] POST /api/v1/auth/register forces Customer - status=201 role=Customer
+[PASS] POST /api/v1/auth/register duplicate - status=409 code=DUPLICATE_ACCOUNT
+[PASS] POST /api/v1/auth/login invalid - status=401 code=INVALID_CREDENTIALS
+[PASS] GET /api/v1/me/products unauth - status=401
+[PASS] GET /api/v1/me/orders unauth - status=401
+[PASS] POST /api/v1/products (Farmer) - status=201 id=cdb6438a-e63f-46fe-ad0c-e39d607f8fc0 stock=5
+[PASS] POST /api/v1/products (Customer forbidden) - status=403
+[PASS] PUT /api/v1/products/{id} other farmer - status=403 code=FORBIDDEN_RESOURCE
+[PASS] PUT /api/v1/products/{id} owner - status=200 priceEtb=50
+[PASS] GET /api/v1/me/products - status=200 totalCount=3
+[PASS] POST /api/v1/orders multi-farmer - status=400 code=VALIDATION_FAILED
+[PASS] POST /api/v1/orders insufficient stock - status=409 code=INSUFFICIENT_STOCK
+[PASS] POST /api/v1/orders concurrent (stock=5, 4 vs 4) - statuses=201,409 remainingStock=1
+[PASS] GET /api/v1/orders/{id} other customer - status=403 code=FORBIDDEN_RESOURCE
+[PASS] GET /api/v1/orders/{id} assigned farmer - status=200 ref=FM-35F70188 customer=Aster Bekele pickupArea=Bishoftu
+[PASS] GET /api/v1/orders (Farmer alias) - status=200 totalCount=1
+[PASS] GET /api/v1/farmer/orders - status=200 totalCount=1
+[PASS] PATCH /api/v1/orders/{id}/cancel restores stock - status=200 orderStatus=Cancelled stock=5
+[PASS] PATCH /api/v1/orders/{id}/cancel second attempt - status=409 code=INVALID_ORDER_TRANSITION stock=5
+[PASS] PATCH /api/v1/orders/{id}/confirm - status=200 orderStatus=Confirmed
+[PASS] PATCH /api/v1/orders/{id}/cancel customer on Confirmed - status=409 code=INVALID_ORDER_TRANSITION
+[PASS] PATCH /api/v1/orders/{id}/complete - status=200 orderStatus=Completed
+[PASS] PATCH /api/v1/orders/{id}/cancel on Completed - status=409 code=INVALID_ORDER_TRANSITION stock=3
+[PASS] DELETE /api/v1/products/{id} soft delete - delete=204 public=404 owner=200 isActive=False
+[PASS] POST /api/v1/auth/login rate limit - hit429=True code=RATE_LIMITED
+
+Summary: 29 passed, 0 failed

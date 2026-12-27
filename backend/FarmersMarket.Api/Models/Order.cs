@@ -15,6 +15,4 @@ public class Order
     public DateTime CreatedUtc { get; set; }
 
     public DateTime UpdatedUtc { get; set; }
-
-    public List<OrderItem> Items { get; set; } = new();
 }

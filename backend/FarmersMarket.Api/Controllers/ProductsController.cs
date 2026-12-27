@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using FarmersMarket.Api.DTOs.Common;
 using FarmersMarket.Api.DTOs.ProductDTOs;
 using FarmersMarket.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -18,102 +19,77 @@ public class ProductsController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetAll()
+    public async Task<ActionResult<PageResponseDto<ProductResponseDto>>> GetAll(
+        [FromQuery] ProductQueryDto query)
     {
-        var products = await _productService.GetAllAsync();
-
-        return Ok(products);
+        var result = await _productService.GetProductsAsync(query, null, activeOnly: true);
+        return Ok(result);
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<IActionResult> GetById(Guid id)
+    public async Task<ActionResult<ProductResponseDto>> GetById(Guid id)
     {
-        var product = await _productService.GetByIdAsync(id);
+        var userId = TryGetCurrentUserId();
+        var isAdmin = User.IsInRole("Admin");
 
-        if (product is null)
-            return NotFound(new { message = "Product not found." });
-
+        var product = await _productService.GetByIdAsync(id, userId, isAdmin);
         return Ok(product);
     }
 
     [Authorize(Roles = "Farmer")]
-    [HttpGet("my-products")]
-    public async Task<IActionResult> GetMyProducts()
+    [HttpGet("/api/v1/me/products")]
+    public async Task<ActionResult<PageResponseDto<ProductResponseDto>>> GetMyProducts(
+        [FromQuery] ProductQueryDto query)
     {
         var farmerId = GetCurrentUserId();
-
-        var products = await _productService.GetByFarmerIdAsync(farmerId);
-
-        return Ok(products);
+        var result = await _productService.GetProductsAsync(query, farmerId, activeOnly: false);
+        return Ok(result);
     }
 
     [Authorize(Roles = "Farmer")]
     [HttpPost]
-    public async Task<IActionResult> Create(CreateProductRequestDto request)
+    public async Task<ActionResult<ProductResponseDto>> Create(
+        [FromBody] CreateProductRequestDto request)
     {
         var farmerId = GetCurrentUserId();
-
         var product = await _productService.CreateAsync(farmerId, request);
 
-        return CreatedAtAction(
-            nameof(GetById),
-            new { id = product.Id },
-            product);
+        return CreatedAtAction(nameof(GetById), new { id = product.Id }, product);
     }
 
     [Authorize(Roles = "Farmer,Admin")]
     [HttpPut("{id:guid}")]
-    public async Task<IActionResult> Update(
+    public async Task<ActionResult<ProductResponseDto>> Update(
         Guid id,
-        UpdateProductRequestDto request)
+        [FromBody] UpdateProductRequestDto request)
     {
-        try
-        {
-            var userId = GetCurrentUserId();
-            var isAdmin = User.IsInRole("Admin");
+        var userId = GetCurrentUserId();
+        var isAdmin = User.IsInRole("Admin");
 
-            var product = await _productService.UpdateAsync(
-                id, userId, isAdmin, request);
-
-            return Ok(product);
-        }
-        catch (KeyNotFoundException ex)
-        {
-            return NotFound(new { message = ex.Message });
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return Forbid();
-        }
+        var product = await _productService.UpdateAsync(id, userId, isAdmin, request);
+        return Ok(product);
     }
 
     [Authorize(Roles = "Farmer,Admin")]
     [HttpDelete("{id:guid}")]
-    public async Task<IActionResult> Delete(Guid id)
+    public async Task<IActionResult> Deactivate(Guid id)
     {
-        try
-        {
-            var userId = GetCurrentUserId();
-            var isAdmin = User.IsInRole("Admin");
+        var userId = GetCurrentUserId();
+        var isAdmin = User.IsInRole("Admin");
 
-            await _productService.DeleteAsync(id, userId, isAdmin);
-
-            return NoContent();
-        }
-        catch (KeyNotFoundException ex)
-        {
-            return NotFound(new { message = ex.Message });
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return Forbid();
-        }
+        await _productService.DeactivateAsync(id, userId, isAdmin);
+        return NoContent();
     }
 
     private Guid GetCurrentUserId()
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
         return Guid.Parse(userId!);
+    }
+
+    private Guid? TryGetCurrentUserId()
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        return Guid.TryParse(userId, out var id) ? id : null;
     }
 }

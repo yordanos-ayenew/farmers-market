@@ -12,6 +12,8 @@ public class AuthResponseDto
 
     public UserRole Role { get; set; }
 
+    public string? Location { get; set; }
+
     public string Token { get; set; } = string.Empty;
 
     public DateTime ExpiresUtc { get; set; }

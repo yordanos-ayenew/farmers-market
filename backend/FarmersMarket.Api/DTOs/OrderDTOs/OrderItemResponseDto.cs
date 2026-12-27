@@ -6,7 +6,9 @@ public class OrderItemResponseDto
 
     public Guid ProductId { get; set; }
 
-    public string ProductName { get; set; } = string.Empty;
+    public string ProductNameSnapshot { get; set; } = string.Empty;
+
+    public string Unit { get; set; } = "kg";
 
     public decimal UnitPriceEtb { get; set; }
 

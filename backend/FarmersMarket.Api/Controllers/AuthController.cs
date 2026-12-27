@@ -1,6 +1,7 @@
 using FarmersMarket.Api.DTOs.AuthDTOs;
 using FarmersMarket.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace FarmersMarket.Api.Controllers;
 
@@ -16,32 +17,17 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("register")]
-    public async Task<IActionResult> Register(RegisterRequestDto request)
+    public async Task<ActionResult<AuthResponseDto>> Register([FromBody] RegisterRequestDto request)
     {
-        try
-        {
-            var response = await _authService.RegisterAsync(request);
-
-            return Created("api/v1/auth/register", response);
-        }
-        catch (InvalidOperationException ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        var response = await _authService.RegisterAsync(request);
+        return StatusCode(StatusCodes.Status201Created, response);
     }
 
+    [EnableRateLimiting("login")]
     [HttpPost("login")]
-    public async Task<IActionResult> Login(LoginRequestDto request)
+    public async Task<ActionResult<AuthResponseDto>> Login([FromBody] LoginRequestDto request)
     {
-        try
-        {
-            var response = await _authService.LoginAsync(request);
-
-            return Ok(response);
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            return Unauthorized(new { message = ex.Message });
-        }
+        var response = await _authService.LoginAsync(request);
+        return Ok(response);
     }
 }

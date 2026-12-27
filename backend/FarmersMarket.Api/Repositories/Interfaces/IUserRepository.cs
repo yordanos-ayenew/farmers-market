@@ -8,5 +8,7 @@ public interface IUserRepository
 
     Task<User?> GetByEmailAsync(string email);
 
+    Task<Dictionary<Guid, User>> GetByIdsAsync(IEnumerable<Guid> ids);
+
     Task AddAsync(User user);
 }
