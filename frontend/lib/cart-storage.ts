@@ -1,8 +1,9 @@
-import type { MockOrder, MockOrderItem, MockProduct } from "@/lib/mock-data";
-import { mockProducts } from "@/lib/mock-data";
+import { getMockOrdersForCustomer, mockProducts, type MockOrder, type MockOrderItem, type MockProduct } from "@/lib/mock-data";
 
 const CART_KEY = "farmers-market-cart";
 const LAST_ORDER_KEY = "farmers-market-last-order";
+const CUSTOMER_ORDERS_KEY = "farmers-market-customer-orders";
+const CURRENT_CUSTOMER_ID = "user-customer-001";
 
 export interface CartEntry {
   productId: string;
@@ -75,6 +76,66 @@ export function removeFromCart(productId: string) {
   writeEntries(readEntries().filter((entry) => entry.productId !== productId));
 }
 
+function readStoredOrders(): MockOrder[] | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(CUSTOMER_ORDERS_KEY);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as MockOrder[]) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredOrders(orders: MockOrder[]) {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(CUSTOMER_ORDERS_KEY, JSON.stringify(orders));
+}
+
+export function getCustomerOrders(): MockOrder[] {
+  const seeded = getMockOrdersForCustomer(CURRENT_CUSTOMER_ID);
+  if (typeof window === "undefined") return seeded;
+
+  const stored = readStoredOrders();
+  if (!stored) {
+    writeStoredOrders(seeded);
+    return [...seeded].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }
+
+  return [...stored]
+    .filter((order) => order.customerId === CURRENT_CUSTOMER_ID)
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+}
+
+export function getCustomerOrderById(orderId: string): MockOrder | null {
+  return getCustomerOrders().find((order) => order.id === orderId) ?? null;
+}
+
+export function cancelCustomerOrder(
+  orderId: string,
+): { ok: true; order: MockOrder } | { ok: false; reason: "not_found" | "invalid_transition"; order?: MockOrder } {
+  const orders = getCustomerOrders();
+  const target = orders.find((order) => order.id === orderId);
+  if (!target) {
+    return { ok: false, reason: "not_found" };
+  }
+  if (target.status !== "Pending") {
+    return { ok: false, reason: "invalid_transition", order: target };
+  }
+
+  const updatedOrder: MockOrder = { ...target, status: "Cancelled" };
+  const nextOrders = orders.map((order) => (order.id === orderId ? updatedOrder : order));
+  writeStoredOrders(nextOrders);
+
+  const lastOrder = getLastMockOrder();
+  if (lastOrder?.id === orderId && typeof window !== "undefined") {
+    window.localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(updatedOrder));
+  }
+
+  return { ok: true, order: updatedOrder };
+}
+
 export function placeMockOrder(lines: CartLine[]): MockOrder | null {
   if (lines.length === 0) return null;
   const firstProduct = lines[0].product;
@@ -92,7 +153,7 @@ export function placeMockOrder(lines: CartLine[]): MockOrder | null {
   }));
   const order: MockOrder = {
     id: `FM-${String(Date.now()).slice(-6)}`,
-    customerId: "user-customer-001",
+    customerId: CURRENT_CUSTOMER_ID,
     customerName: "Aster Bekele",
     farmerId: firstProduct.farmerId,
     farmerName: firstProduct.farmerName,
@@ -103,6 +164,8 @@ export function placeMockOrder(lines: CartLine[]): MockOrder | null {
     items,
   };
 
+  const existing = getCustomerOrders();
+  writeStoredOrders([order, ...existing]);
   window.localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(order));
   writeEntries([]);
   return order;

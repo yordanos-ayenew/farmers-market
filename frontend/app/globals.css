@@ -163,6 +163,38 @@ button, input, select { font: inherit; }
   .secondary-small-link { @apply border border-[#d9dfd4] text-[#35563d]; }
   .confirmation-line { @apply py-2; }
   .confirmation-total { @apply mx-3 pb-2.5 pt-2; }
+  .orders-filter-row { @apply mb-3 pt-0; }
+  .orders-list { @apply grid gap-3 sm:grid-cols-2; }
+  .customer-order-card { @apply flex flex-col justify-between gap-3 rounded-[12px] border border-[#e3e5da] bg-[#fffefa] p-4 transition-shadow hover:shadow-[0_4px_14px_rgba(23,59,43,0.06)]; }
+  .customer-order-top { @apply flex items-start justify-between gap-2; }
+  .customer-order-id { @apply m-0 text-[11px] font-semibold uppercase tracking-[0.05em] text-[#5e6e5f]; }
+  .customer-order-top h2 { @apply m-0 mt-0.5 text-[16px] font-semibold text-[#173b2b]; }
+  .customer-order-meta { @apply flex flex-wrap items-center gap-1.5 text-[12px] text-[#606f61]; }
+  .customer-order-bottom { @apply flex items-center justify-between border-t border-[#eceee4] pt-3; }
+  .customer-order-total { @apply flex items-baseline gap-1.5 text-[12px] text-[#5e6e5f]; }
+  .customer-order-total strong { @apply text-[15px] font-bold text-[#285d43]; }
+  .customer-order-link { @apply inline-flex min-h-[36px] items-center px-3.5 text-[12px] hover:bg-[#f2f6ee]; }
+  .order-status-badge { @apply inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-[11px] font-semibold; }
+  .status-pending { @apply bg-[#fff0d2] text-[#7a5315]; }
+  .status-confirmed { @apply bg-[#e6f0df] text-[#285d43]; }
+  .status-completed { @apply bg-[#dbe8f0] text-[#244c63]; }
+  .status-cancelled { @apply bg-[#f2e8e6] text-[#7c372c]; }
+  .order-detail-header { @apply mb-4 mt-2 flex flex-wrap items-start justify-between gap-3; }
+  .order-detail-header h1 { @apply m-0 text-[24px] font-semibold tracking-[-0.025em] text-[#173b2b] sm:text-[28px]; }
+  .order-detail-subtitle { @apply mb-0 mt-1 text-[13px] text-[#606f61]; }
+  .order-action-banner { @apply mb-4; }
+  .order-summary-row { @apply mb-2.5 flex items-center justify-between text-[12px] text-[#5f6c60]; }
+  .cancel-order-section { @apply mt-3; }
+  .cancel-order-button { @apply min-h-[40px] w-full cursor-pointer rounded-[8px] border border-[#dfc1bc] bg-[#fdf4f2] px-3 text-[13px] font-semibold text-[#8e2c1d] transition-colors hover:bg-[#fbe8e4]; }
+  .cancel-confirm-box { @apply rounded-[8px] border border-[#e8c6c0] bg-[#fdf4f2] p-3; }
+  .cancel-confirm-box p { @apply mb-3 mt-0 text-[12px] leading-relaxed text-[#6f2c21]; }
+  .cancel-confirm-actions { @apply flex flex-wrap gap-2; }
+  .cancel-confirm-actions > button { @apply min-h-[36px] flex-1 cursor-pointer text-[12px]; }
+  .confirm-cancel-button { @apply rounded-md bg-[#9c2f1f] px-3 py-2 font-semibold text-white transition-colors hover:bg-[#7f2417] disabled:cursor-wait disabled:opacity-70; }
+  .retry-button { @apply min-h-[40px] cursor-pointer rounded-full bg-[#285d43] px-5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#204a35]; }
+  .orders-skeleton-list { @apply grid gap-3 sm:grid-cols-2; }
+  .skeleton-card { @apply h-[136px] animate-pulse rounded-[12px] border border-[#e3e5da] bg-[#eef1e8]; }
+  .skeleton-tall { @apply h-[210px]; }
   .auth-main { @apply mx-auto flex w-full max-w-[1000px] flex-1 items-start px-4 pb-10 pt-5 sm:px-7 md:items-center md:px-10 md:py-10; }
   .auth-layout { @apply grid w-full grid-cols-1 gap-4 md:grid-cols-2 md:items-stretch md:gap-5; }
   .auth-form-card { @apply flex flex-col justify-center rounded-[16px] border border-[#e3e5da] bg-[#fffefa] p-5 shadow-[0_2px_14px_rgba(23,59,43,0.04)] sm:p-7 md:p-8; }

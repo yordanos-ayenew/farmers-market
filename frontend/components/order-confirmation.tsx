@@ -37,7 +37,8 @@ export default function OrderConfirmation() {
               <p>{order.farmerName} has received your request. Wait for confirmation before heading to the farm.</p>
               <div className="confirmation-id-row"><strong>#{order.id}</strong><span className="pending-badge">Pending</span></div>
               <div className="confirmation-actions">
-                <Link className="primary-small-link" href="/#orders">My orders</Link>
+                <Link className="primary-small-link" href="/orders">My orders</Link>
+                <Link className="secondary-small-link" href={`/orders/${order.id}`}>Order details</Link>
                 <Link className="secondary-small-link" href="/#market">Browse market</Link>
               </div>
             </section>
