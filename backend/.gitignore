@@ -1,0 +1,25 @@
+# .NET build outputs
+**/bin/
+**/obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.rsuser
+
+# JetBrains Rider
+.idea/
+
+# Visual Studio Code workspace settings
+.vscode/
+
+# Logs
+*.log
+
+# Local environment files
+.env
+.env.*
+
+# Local secret configuration
+appsettings.Local.json
