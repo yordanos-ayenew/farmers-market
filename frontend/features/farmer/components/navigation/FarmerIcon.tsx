@@ -1,6 +1,6 @@
 import type { SVGProps } from "react";
 
-export type FarmerIconName = "box" | "chevron" | "grid" | "location" | "menu" | "sprout" | "clipboard" | "close" | "edit" | "search";
+export type FarmerIconName = "box" | "chevron" | "grid" | "location" | "menu" | "sprout" | "clipboard" | "close" | "edit" | "search" | "plus";
 
 interface FarmerIconProps extends SVGProps<SVGSVGElement> {
   name: FarmerIconName;
@@ -21,6 +21,7 @@ export function FarmerIcon({ name, ...props }: FarmerIconProps) {
       {name === "close" && <><path d="m6 6 12 12M18 6 6 18" /></>}
       {name === "search" && <><circle cx="11" cy="11" r="6" /><path d="m16 16 4 4" /></>}
       {name === "edit" && <><path d="M12 20h8" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" /></>}
+      {name === "plus" && <path d="M12 5v14M5 12h14" />}
     </svg>
   );
 }
