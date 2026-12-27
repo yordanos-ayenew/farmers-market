@@ -37,7 +37,7 @@ export function useFarmerOrders() {
         const result = await farmerService.getMyOrders({ page: 1, pageSize: 100 });
         if (!cancelled) dispatch({ type: "resolved", resource: { status: "success", data: result.items, error: null } });
       } catch (error) {
-        if (!cancelled) dispatch({ type: "resolved", resource: { status: "error", data: null, error: error instanceof Error ? error : new Error("Couldn't load pickup orders.") } });
+        if (!cancelled) dispatch({ type: "resolved", resource: { status: "error", data: null, error: error instanceof Error ? error : new Error("Could not load pickup orders.") } });
       }
     };
     void loadOrders();

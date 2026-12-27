@@ -44,3 +44,72 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+.farmer-shell {
+  background: var(--farmer-canvas);
+  color: var(--farmer-text);
+}
+
+.farmer-card {
+  border: 1px solid var(--farmer-border);
+  background: var(--farmer-surface);
+  border-radius: var(--farmer-radius-card);
+  box-shadow: 0 1px 2px rgba(23, 61, 45, 0.03);
+}
+
+.farmer-focus-ring:focus-visible {
+  outline: 2px solid var(--farmer-green-700);
+  outline-offset: 2px;
+}
+
+/* ── Farmer alert helpers ─────────────────────────────────────── */
+/* Shared semantic banner variants used across farmer routes.      */
+.farmer-alert {
+  border-radius: var(--farmer-radius-card);
+  border-width: 1px;
+  border-style: solid;
+  padding: 1rem 1.25rem;
+  box-shadow: 0 1px 2px rgba(23, 61, 45, 0.03);
+}
+
+.farmer-alert-danger {
+  border-color: #efcfca;
+  background-color: var(--farmer-danger-bg);
+  color: var(--farmer-danger-text);
+}
+
+.farmer-alert-success {
+  border-color: #cfe0bf;
+  background-color: var(--farmer-success-bg);
+  color: var(--farmer-success-text);
+}
+
+.farmer-alert-warning {
+  border-color: #f0ddb0;
+  background-color: var(--farmer-amber-bg);
+  color: var(--farmer-amber-text);
+}
+
+@media print {
+  body {
+    background: white !important;
+  }
+  .farmer-no-print {
+    display: none !important;
+  }
+  .farmer-shell {
+    background: white !important;
+  }
+  .farmer-shell header,
+  .farmer-shell nav[aria-label="Farmer navigation"] {
+    display: none !important;
+  }
+  .farmer-print-card {
+    box-shadow: none !important;
+    border: 1px solid #d8ddd2 !important;
+    break-inside: avoid;
+  }
+  .farmer-shell main {
+    padding: 0 !important;
+  }
+}

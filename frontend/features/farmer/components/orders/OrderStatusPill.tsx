@@ -7,5 +7,5 @@ function statusClass(status: OrderStatus): string {
 }
 
 export function OrderStatusPill({ status }: { status: OrderStatus }) {
-  return <span className={`inline-flex rounded-full px-3 py-1 text-sm font-semibold ${statusClass(status)}`}>●&nbsp; {status}</span>;
+  return <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold ${statusClass(status)}`}><span aria-hidden="true" className="size-1.5 rounded-full bg-current" />{status}</span>;
 }

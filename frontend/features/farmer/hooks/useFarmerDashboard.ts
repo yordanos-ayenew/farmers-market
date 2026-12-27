@@ -43,7 +43,7 @@ function toResource<T>(result: PromiseSettledResult<T>): ResourceState<T> {
   return {
     status: "error",
     data: null,
-    error: result.reason instanceof Error ? result.reason : new Error("Couldn’t load this information."),
+    error: result.reason instanceof Error ? result.reason : new Error("Couldn't load this information."),
   };
 }
 

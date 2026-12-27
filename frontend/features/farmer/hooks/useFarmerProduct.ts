@@ -26,7 +26,7 @@ export function useFarmerProduct(productId: string) {
         const product = await farmerService.getProduct(productId);
         if (!cancelled) dispatch({ type: "resolved", state: { status: "success", product, error: null } });
       } catch (error) {
-        if (!cancelled) dispatch({ type: "resolved", state: { status: "error", product: null, error: error instanceof Error ? error : new Error("Couldn’t load this product.") } });
+        if (!cancelled) dispatch({ type: "resolved", state: { status: "error", product: null, error: error instanceof Error ? error : new Error("Couldn't load this product.") } });
       }
     };
     void loadProduct();

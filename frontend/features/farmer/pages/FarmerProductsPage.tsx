@@ -26,15 +26,22 @@ export function FarmerProductsPage({ notice = null }: FarmerProductsPageProps) {
 
   return (
     <div className="space-y-8">
-      <header className="flex flex-wrap items-start justify-between gap-5"><div><p className="text-sm font-semibold tracking-[0.14em] text-[var(--farmer-green-700)]">FARM INVENTORY</p><h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">Products</h1><p className="mt-3 text-lg text-[var(--farmer-muted)]">Manage prices, stock and visibility for products from your farm.</p></div><Link className="inline-flex min-h-12 items-center rounded-[var(--farmer-radius-control)] bg-[var(--farmer-green-800)] px-5 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--farmer-green-700)]" href="/farmer/products/new">+ Add product</Link></header>
+      <header className="flex flex-wrap items-start justify-between gap-5">
+        <div>
+          <p className="text-sm font-semibold tracking-[0.14em] text-[var(--farmer-green-700)]">FARM INVENTORY</p>
+          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-[var(--farmer-text)] sm:text-5xl">Products</h1>
+          <p className="mt-3 max-w-2xl text-lg text-[var(--farmer-muted)]">Manage prices, stock and visibility for products from your farm.</p>
+        </div>
+        <Link className="inline-flex min-h-12 items-center gap-2 rounded-[var(--farmer-radius-control)] bg-[var(--farmer-green-800)] px-5 font-semibold text-white shadow-sm transition-colors hover:bg-[var(--farmer-green-700)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--farmer-green-700)]" href="/farmer/products/new"><span aria-hidden="true" className="text-lg leading-none">+</span> Add product</Link>
+      </header>
       <ProductMutationBanner notice={mutationNotice} />
       <ProductTableToolbar onSearchChange={setSearch} onStatusChange={setStatus} search={search} status={status} />
 
       {resource.status === "loading" ? <ProductTableSkeleton /> : null}
-      {resource.status === "error" ? <section className="rounded-[var(--farmer-radius-card)] border border-[var(--farmer-danger-bg)] bg-[var(--farmer-surface)] p-6"><p className="font-semibold text-[var(--farmer-danger-text)]">Couldn’t load products.</p><p className="mt-1 text-[var(--farmer-muted)]">Check your connection and try again.</p><button className="mt-4 min-h-11 rounded-[var(--farmer-radius-control)] border border-[var(--farmer-border)] px-4 font-semibold text-[var(--farmer-green-800)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--farmer-green-700)]" onClick={retry} type="button">Try again</button></section> : null}
+      {resource.status === "error" ? <section className="rounded-[var(--farmer-radius-card)] border border-[#efcfca] bg-[var(--farmer-surface)] p-6 shadow-[0_1px_2px_rgba(23,61,45,0.03)]"><p className="font-semibold text-[var(--farmer-danger-text)]">Couldn&apos;t load products.</p><p className="mt-1 text-[var(--farmer-muted)]">Check your connection and try again.</p><button className="mt-4 min-h-11 rounded-[var(--farmer-radius-control)] border border-[var(--farmer-border)] bg-white px-4 font-semibold text-[var(--farmer-green-800)] transition-colors hover:bg-[var(--farmer-sage-50)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--farmer-green-700)]" onClick={retry} type="button">Try again</button></section> : null}
       {resource.status === "success" && allProducts.length === 0 ? <ProductsEmptyState /> : null}
       {resource.status === "success" && allProducts.length > 0 && filteredProducts.length === 0 ? <ProductsEmptyState filtered onClearFilters={clearFilters} /> : null}
-      {resource.status === "success" && filteredProducts.length > 0 ? <><ProductTable products={filteredProducts} /><LowStockNotice products={lowStockProducts} />{hasInactiveProducts ? <p className="flex gap-3 text-[var(--farmer-muted)]"><span aria-hidden="true">◇</span>To relist this product, edit it and set listing visibility to Active.</p> : null}</> : null}
+      {resource.status === "success" && filteredProducts.length > 0 ? <div className="space-y-4"><ProductTable products={filteredProducts} /><LowStockNotice products={lowStockProducts} />{hasInactiveProducts ? <p className="flex items-start gap-3 rounded-[var(--farmer-radius-control)] bg-[var(--farmer-sage-50)] px-4 py-3 text-[15px] text-[var(--farmer-muted)]"><span aria-hidden="true" className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-white text-xs font-semibold text-[var(--farmer-green-700)] ring-1 ring-[var(--farmer-border)]">i</span><span>To relist this product, edit it and set listing visibility to <span className="font-semibold text-[var(--farmer-text)]">Active</span>.</span></p> : null}</div> : null}
     </div>
   );
 }
