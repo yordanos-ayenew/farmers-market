@@ -44,7 +44,7 @@ export function useFarmerProducts() {
         const result = await farmerService.getMyProducts({ page: 1, pageSize: 100 });
         if (!cancelled) dispatch({ type: "resolved", resource: { status: "success", data: result.items, error: null } });
       } catch (error) {
-        if (!cancelled) dispatch({ type: "resolved", resource: { status: "error", data: null, error: error instanceof Error ? error : new Error("Couldn’t load products.") } });
+        if (!cancelled) dispatch({ type: "resolved", resource: { status: "error", data: null, error: error instanceof Error ? error : new Error("Couldn't load products.") } });
       }
     };
 

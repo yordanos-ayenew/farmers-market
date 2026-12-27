@@ -1,6 +1,6 @@
 import type { SVGProps } from "react";
 
-export type FarmerIconName = "box" | "chevron" | "grid" | "location" | "menu" | "sprout" | "clipboard" | "close" | "edit" | "search" | "plus";
+export type FarmerIconName = "arrow-left" | "box" | "chevron" | "clipboard" | "close" | "edit" | "grid" | "location" | "menu" | "plus" | "search" | "sprout";
 
 interface FarmerIconProps extends SVGProps<SVGSVGElement> {
   name: FarmerIconName;
@@ -11,6 +11,7 @@ export function FarmerIcon({ name, ...props }: FarmerIconProps) {
 
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" {...props} {...sharedProps}>
+      {name === "arrow-left" && <><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></>}
       {name === "grid" && <><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></>}
       {name === "box" && <><path d="m3 7 9-4 9 4-9 4-9-4Z" /><path d="M3 7v10l9 4 9-4V7" /><path d="M12 11v10" /></>}
       {name === "clipboard" && <><rect x="6" y="4" width="12" height="17" rx="2" /><path d="M9 4.5a3 3 0 0 1 6 0" /><path d="M9 11h6M9 15h6" /></>}
