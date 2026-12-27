@@ -1,11 +1,8 @@
 import type {
   FarmerOrder,
-  OrderFilters,
   OrderStatus,
   PageResult,
   Product,
-  ProductFilters,
-  ProductInput,
 } from "../types/domain";
 import { canPerformOrderAction } from "../utils/orderStatus";
 import { FarmerServiceError, type FarmerService } from "./farmerService";

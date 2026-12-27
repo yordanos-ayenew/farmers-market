@@ -1,0 +1,19 @@
+import type { Product } from "../../types/domain";
+
+interface LowStockNoticeProps {
+  products: readonly Product[];
+}
+
+export function LowStockNotice({ products }: LowStockNoticeProps) {
+  if (products.length === 0) return null;
+
+  return (
+    <section className="flex gap-3 text-[var(--farmer-amber-text)]" aria-label="Low stock notice">
+      <span aria-hidden="true" className="mt-0.5">△</span>
+      <div>
+        <p className="font-medium">{products.length === 1 ? `${products[0].name} is running low: ${products[0].stockQuantity} ${products[0].unit} remaining.` : "Some products are running low."}</p>
+        {products.length > 1 ? <ul className="mt-1 list-disc pl-5 text-sm">{products.map((product) => <li key={product.id}>{product.name}: {product.stockQuantity} {product.unit} remaining</li>)}</ul> : null}
+      </div>
+    </section>
+  );
+}
