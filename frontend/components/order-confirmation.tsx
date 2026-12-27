@@ -12,10 +12,22 @@ import SiteHeader from "@/components/site-header";
 export default function OrderConfirmation() {
   const [order, setOrder] = useState<MockOrder | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  function loadConfirmation() {
+    setLoading(true);
+    setError(null);
+    try {
+      setOrder(getLastMockOrder());
+    } catch {
+      setError("We could not load your order confirmation. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   useEffect(() => {
-    setOrder(getLastMockOrder());
-    setLoading(false);
+    loadConfirmation();
   }, []);
 
   return (
@@ -23,7 +35,18 @@ export default function OrderConfirmation() {
       <SiteHeader />
       <main className="order-main confirmation-main">
         <p className="confirmation-kicker">Pickup request</p>
-        {loading ? <div className="order-loading" role="status">Loading order…</div> : !order ? (
+        {loading ? (
+          <div className="order-skeleton-layout" role="status" aria-label="Loading order confirmation">
+            <div className="skeleton-card skeleton-tall" />
+            <div className="skeleton-card skeleton-tall" />
+          </div>
+        ) : error ? (
+          <section className="order-empty-state" role="alert">
+            <h1>Could not load confirmation</h1>
+            <p>{error}</p>
+            <button type="button" className="retry-button" onClick={loadConfirmation}>Try again</button>
+          </section>
+        ) : !order ? (
           <section className="order-empty-state">
             <h1>No recent order found</h1>
             <p>Choose products from the market to place a pickup order.</p>

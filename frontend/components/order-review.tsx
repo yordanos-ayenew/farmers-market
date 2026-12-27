@@ -52,12 +52,24 @@ export default function OrderReview() {
   const router = useRouter();
   const [lines, setLines] = useState<CartLine[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  function loadCart() {
+    setLoading(true);
+    setLoadError(null);
+    try {
+      setLines(getCartLines());
+    } catch {
+      setLoadError("We could not load your current order. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   useEffect(() => {
-    setLines(getCartLines());
-    setLoading(false);
+    loadCart();
   }, []);
 
   const total = useMemo(() => lines.reduce((sum, line) => sum + line.lineTotalEtb, 0), [lines]);
@@ -90,7 +102,18 @@ export default function OrderReview() {
           <h1>Review your order</h1>
           <p>Check your items and pickup details before placing your order.</p>
         </div>
-        {loading ? <div className="order-loading" role="status">Loading your order…</div> : lines.length === 0 ? (
+        {loading ? (
+          <div className="order-skeleton-layout" role="status" aria-label="Loading your order">
+            <div className="skeleton-card skeleton-tall" />
+            <div className="skeleton-card" />
+          </div>
+        ) : loadError ? (
+          <section className="order-empty-state" role="alert">
+            <h2>Could not load your order</h2>
+            <p>{loadError}</p>
+            <button type="button" className="retry-button" onClick={loadCart}>Try again</button>
+          </section>
+        ) : lines.length === 0 ? (
           <section className="order-empty-state">
             <span className="empty-icon"><BasketIcon /></span>
             <h2>Your order is empty</h2>

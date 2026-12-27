@@ -193,6 +193,9 @@ button, input, select { font: inherit; }
   .confirm-cancel-button { @apply rounded-md bg-[#9c2f1f] px-3 py-2 font-semibold text-white transition-colors hover:bg-[#7f2417] disabled:cursor-wait disabled:opacity-70; }
   .retry-button { @apply min-h-[40px] cursor-pointer rounded-full bg-[#285d43] px-5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#204a35]; }
   .orders-skeleton-list { @apply grid gap-3 sm:grid-cols-2; }
+  .order-skeleton-layout { @apply grid gap-3 md:grid-cols-[minmax(0,2fr)_minmax(220px,0.85fr)] md:items-start md:gap-4; }
+  .catalogue-skeleton-grid { @apply grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:gap-3; }
+  .skeleton-product-card { @apply h-[168px] animate-pulse rounded-[10px] border border-[#e5e5d9] bg-[#eef1e8]; }
   .skeleton-card { @apply h-[136px] animate-pulse rounded-[12px] border border-[#e3e5da] bg-[#eef1e8]; }
   .skeleton-tall { @apply h-[210px]; }
   .auth-main { @apply mx-auto flex w-full max-w-[1000px] flex-1 items-start px-4 pb-10 pt-5 sm:px-7 md:items-center md:px-10 md:py-10; }
