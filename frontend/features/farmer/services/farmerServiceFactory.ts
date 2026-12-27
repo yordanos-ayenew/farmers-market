@@ -1,9 +1,11 @@
+import { createFarmerApiService, type FarmerApiServiceOptions } from "./farmerApi";
 import type { FarmerService } from "./farmerService";
 import { createMockFarmerService, type MockFarmerServiceOptions } from "./mockFarmerService";
 
 export interface FarmerServiceFactoryOptions {
   useMockApi?: boolean;
   mockOptions?: MockFarmerServiceOptions;
+  apiOptions?: FarmerApiServiceOptions;
 }
 
 export class FarmerServiceConfigurationError extends Error {
@@ -38,9 +40,10 @@ export function createFarmerService(options: FarmerServiceFactoryOptions = {}): 
     return createMockFarmerService(options.mockOptions);
   }
 
-  throw new FarmerServiceConfigurationError(
-    "The live FarmerService adapter is not configured. Confirm the API contract before disabling mock mode.",
-  );
+  // Live mode uses the shared /api/v1 contract seam. Unconfirmed contract details
+  // (image upload endpoint, low-stock threshold API, pickup/payment field names)
+  // are intentionally left unmapped/inactive until backend Swagger confirms them.
+  return createFarmerApiService(options.apiOptions);
 }
 
 export const farmerService = createFarmerService();
