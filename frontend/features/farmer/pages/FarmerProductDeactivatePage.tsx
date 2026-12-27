@@ -1,0 +1,21 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { ProductStatusBadge } from "../components/products/ProductStatusBadge";
+import { setProductMutationNotice } from "../components/products/productMutationNotice";
+import { useFarmerProduct } from "../hooks/useFarmerProduct";
+import { useFarmerProductMutations } from "../hooks/useFarmerProductMutations";
+import { formatEtbPerUnit } from "../utils/currency";
+
+export function FarmerProductDeactivatePage({ productId }: { productId: string }) {
+  const router = useRouter();
+  const { status, product, retry } = useFarmerProduct(productId);
+  const { deactivateProduct, isSubmitting } = useFarmerProductMutations();
+  const [mutationError, setMutationError] = useState<string | null>(null);
+  if (status === "loading") return <div className="h-72 animate-pulse rounded-[var(--farmer-radius-card)] bg-[var(--farmer-surface)]" />;
+  if (status === "error" || product === null) return <section className="rounded-[var(--farmer-radius-card)] border border-[var(--farmer-danger-bg)] bg-[var(--farmer-surface)] p-6"><h1 className="text-2xl font-semibold text-[var(--farmer-danger-text)]">Product unavailable</h1><button className="mt-4 min-h-11 rounded-[var(--farmer-radius-control)] border border-[var(--farmer-border)] px-4 font-semibold" onClick={retry} type="button">Try again</button></section>;
+  const confirmDeactivation = async () => { try { setMutationError(null); await deactivateProduct(product.id); setProductMutationNotice({ title: "Product deactivated", message: `The ${product.name} listing is hidden from the market. Existing pickup orders haven’t changed.` }); router.push("/farmer/products"); } catch (error) { setMutationError(error instanceof Error ? error.message : "Couldn’t deactivate this product. Please try again."); } };
+  return <div><Link className="inline-flex items-center font-semibold text-[var(--farmer-green-700)]" href={`/farmer/products/${product.id}`}>← Back to products</Link><p className="mt-4 text-sm font-semibold tracking-[0.14em] text-[var(--farmer-green-700)]">FARM INVENTORY</p><h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">Deactivate product</h1><p className="mt-3 text-lg text-[var(--farmer-muted)]">Change whether customers can find this listing in the market.</p><div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(280px,0.7fr)]"><section className="rounded-[var(--farmer-radius-card)] border border-[var(--farmer-border)] bg-[var(--farmer-surface)] p-7"><span className="grid size-14 place-items-center rounded-xl bg-[var(--farmer-danger-bg)] text-2xl text-[var(--farmer-danger-text)]">△</span><h2 className="mt-6 text-3xl font-semibold">Deactivate {product.name}?</h2><p className="mt-4 text-lg text-[var(--farmer-muted)]">Customers won’t be able to find or order this product. Existing pickup orders won’t change.</p>{mutationError ? <p className="mt-4 rounded-[var(--farmer-radius-control)] bg-[var(--farmer-danger-bg)] p-3 font-medium text-[var(--farmer-danger-text)]" role="alert">{mutationError}</p> : null}<div className="mt-6 flex flex-wrap justify-end gap-3 border-t border-[var(--farmer-border)] pt-5"><Link className="inline-flex min-h-11 items-center rounded-[var(--farmer-radius-control)] border border-[var(--farmer-border)] px-4 font-semibold text-[var(--farmer-green-800)]" href={`/farmer/products/${product.id}`}>Keep active</Link><button className="min-h-11 rounded-[var(--farmer-radius-control)] bg-[var(--farmer-danger-text)] px-5 font-semibold text-white disabled:opacity-60" disabled={isSubmitting} onClick={() => void confirmDeactivation()} type="button">{isSubmitting ? "Deactivating…" : "Deactivate product"}</button></div></section><aside className="rounded-[var(--farmer-radius-card)] border border-[var(--farmer-border)] bg-[var(--farmer-surface)] p-6"><p className="text-sm font-semibold tracking-[0.14em] text-[var(--farmer-green-700)]">PRODUCT AFFECTED</p><h2 className="mt-4 text-2xl font-semibold">{product.name}</h2><p className="mt-3 text-[var(--farmer-muted)]">{formatEtbPerUnit(product.priceEtb, product.unit)} · {product.stockQuantity} {product.unit} in stock</p><div className="mt-4"><ProductStatusBadge isActive={product.isActive} /></div></aside></div></div>;
+}

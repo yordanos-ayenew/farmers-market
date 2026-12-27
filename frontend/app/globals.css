@@ -3,6 +3,26 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --farmer-green-950: #173d2d;
+  --farmer-green-800: #28553f;
+  --farmer-green-700: #37664d;
+  --farmer-sage-100: #e8efdf;
+  --farmer-sage-50: #f1f4e9;
+  --farmer-canvas: #f8f6eb;
+  --farmer-surface: #fffefa;
+  --farmer-border: #e3e4d8;
+  --farmer-text: #203d2e;
+  --farmer-muted: #73786f;
+  --farmer-amber-bg: #fff0d1;
+  --farmer-amber-text: #80551a;
+  --farmer-success-bg: #e7f0df;
+  --farmer-success-text: #365f45;
+  --farmer-danger-bg: #f8e5e1;
+  --farmer-danger-text: #8a342b;
+  --farmer-radius-card: 16px;
+  --farmer-radius-control: 10px;
+  --farmer-sidebar-width: 272px;
+  --farmer-topbar-height: 78px;
 }
 
 @theme inline {
