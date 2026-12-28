@@ -49,7 +49,13 @@ export default function CustomerOrders() {
   }
 
   useEffect(() => {
-    loadOrders();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadOrders();
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const filteredOrders = useMemo(() => {

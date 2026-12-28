@@ -1,0 +1,3 @@
+export function OrdersTableSkeleton() {
+  return <div aria-busy="true" aria-label="Loading orders" className="animate-pulse overflow-hidden rounded-[var(--farmer-radius-card)] border border-[var(--farmer-border)] bg-[var(--farmer-surface)] shadow-[0_1px_2px_rgba(23,61,45,0.03)]"><div className="h-14 bg-[var(--farmer-sage-50)]" /><div className="divide-y divide-[var(--farmer-border)]">{Array.from({ length: 4 }, (_, index) => <div className="flex items-center gap-4 px-5 py-5" key={index}><div className="h-4 w-20 rounded bg-[var(--farmer-sage-100)]" /><div className="h-4 w-32 rounded bg-[var(--farmer-sage-50)]" /><div className="ml-auto h-6 w-20 rounded-full bg-[var(--farmer-sage-100)]" /></div>)}</div></div>;
+}

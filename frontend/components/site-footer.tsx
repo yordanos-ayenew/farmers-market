@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { LeafMark, PinIcon } from "@/components/icons/market-icons";
 
 export default function SiteFooter() {
@@ -5,10 +6,10 @@ export default function SiteFooter() {
     <footer className="site-footer">
       <div className="footer-main">
         <div className="footer-about">
-          <a className="footer-brand" href="/" aria-label="Farmers Market home">
+          <Link className="footer-brand" href="/" aria-label="Farmers Market home">
             <span className="brand-mark"><LeafMark /></span>
             <span>Farmers Market</span>
-          </a>
+          </Link>
           <p>Good food grows close to home. Browse local produce and order directly from the farmers who grow it.</p>
         </div>
 
@@ -21,9 +22,9 @@ export default function SiteFooter() {
 
         <div className="footer-column footer-links">
           <h2>Explore</h2>
-          <a href="/#market">Browse products</a>
-          <a href="/#top">Back to top</a>
-          <a href="/#pickup">Pickup ordering</a>
+          <Link href="/#market">Browse products</Link>
+          <Link href="/#top">Back to top</Link>
+          <Link href="/#pickup">Pickup ordering</Link>
         </div>
       </div>
       <div className="footer-bottom">

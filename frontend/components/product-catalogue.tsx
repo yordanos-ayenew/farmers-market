@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { mockCategories, mockLocations, mockProducts, type MockProduct } from "@/lib/mock-data";
 import { PinIcon, SearchIcon } from "@/components/icons/market-icons";
 import ProductCard from "@/components/product-card";
 
 export default function ProductCatalogue() {
-  const [products, setProducts] = useState<MockProduct[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [products, setProducts] = useState<MockProduct[]>(() =>
+    mockProducts.filter((product) => product.isActive),
+  );
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [category, setCategory] = useState<string>("All");
   const [location, setLocation] = useState<string>("All locations");
@@ -25,10 +27,6 @@ export default function ProductCatalogue() {
       setLoading(false);
     }
   }
-
-  useEffect(() => {
-    loadProducts();
-  }, []);
 
   const filteredProducts = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();

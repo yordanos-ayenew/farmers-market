@@ -27,7 +27,13 @@ export default function OrderConfirmation() {
   }
 
   useEffect(() => {
-    loadConfirmation();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadConfirmation();
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (

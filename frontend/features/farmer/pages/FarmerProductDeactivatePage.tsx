@@ -1,0 +1,69 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { FarmerIcon } from "../components/navigation/FarmerIcon";
+import { ProductStatusBadge } from "../components/products/ProductStatusBadge";
+import { setProductMutationNotice } from "../components/products/productMutationNotice";
+import { useFarmerProduct } from "../hooks/useFarmerProduct";
+import { useFarmerProductMutations } from "../hooks/useFarmerProductMutations";
+import { formatEtbPerUnit } from "../utils/currency";
+
+export function FarmerProductDeactivatePage({ productId }: { productId: string }) {
+  const router = useRouter();
+  const { status, product, retry } = useFarmerProduct(productId);
+  const { deactivateProduct, isSubmitting } = useFarmerProductMutations();
+  const [mutationError, setMutationError] = useState<string | null>(null);
+
+  if (status === "loading") return <div className="h-72 animate-pulse rounded-[var(--farmer-radius-card)] border border-[var(--farmer-border)] bg-[var(--farmer-surface)]" />;
+  if (status === "error" || product === null) return <section className="rounded-[var(--farmer-radius-card)] border border-[#efcfca] bg-[var(--farmer-surface)] p-6 shadow-[0_1px_2px_rgba(23,61,45,0.03)]"><p className="text-sm font-semibold tracking-[0.12em] text-[var(--farmer-danger-text)]">PRODUCT UNAVAILABLE</p><h1 className="mt-3 text-2xl font-semibold text-[var(--farmer-danger-text)]">Product unavailable</h1><p className="mt-2 text-[var(--farmer-muted)]">This product could not be loaded.</p><button className="mt-5 min-h-11 rounded-[var(--farmer-radius-control)] border border-[var(--farmer-border)] px-4 font-semibold text-[var(--farmer-green-800)] transition-colors hover:bg-[var(--farmer-sage-50)]" onClick={retry} type="button">Try again</button></section>;
+
+  const confirmDeactivation = async () => {
+    try {
+      setMutationError(null);
+      await deactivateProduct(product.id);
+      setProductMutationNotice({ title: "Product deactivated", message: `The ${product.name} listing is hidden from the market. Existing pickup orders haven't changed.` });
+      router.push("/farmer/products");
+    } catch (error) {
+      setMutationError(error instanceof Error ? error.message : "Couldn't deactivate this product. Please try again.");
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <Link className="inline-flex items-center gap-1.5 font-semibold text-[var(--farmer-green-700)] transition-colors hover:text-[var(--farmer-green-800)]" href={`/farmer/products/${product.id}`}><FarmerIcon className="size-4" name="arrow-left" /> Back to products</Link>
+      <header>
+        <p className="text-sm font-semibold tracking-[0.14em] text-[var(--farmer-green-700)]">FARM INVENTORY</p>
+        <h1 className="mt-3 text-4xl font-semibold tracking-tight text-[var(--farmer-text)] sm:text-5xl">Deactivate product</h1>
+        <p className="mt-3 max-w-2xl text-lg text-[var(--farmer-muted)]">Change whether customers can find this listing in the market.</p>
+      </header>
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(300px,0.72fr)]">
+        <section className="rounded-[var(--farmer-radius-card)] border border-[var(--farmer-border)] bg-[var(--farmer-surface)] p-7 shadow-[0_1px_2px_rgba(23,61,45,0.03)]">
+          <span className="grid size-14 place-items-center rounded-2xl bg-[var(--farmer-danger-bg)] text-[var(--farmer-danger-text)]">
+            <svg aria-hidden="true" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} viewBox="0 0 24 24" className="size-7">
+              <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+              <line x1="12" y1="9" x2="12" y2="13" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+          </span>
+          <h2 className="mt-6 text-3xl font-semibold tracking-tight text-[var(--farmer-text)]">Deactivate {product.name}?</h2>
+          <p className="mt-4 max-w-2xl text-lg leading-8 text-[var(--farmer-muted)]">Customers won&apos;t be able to find or order this product. Existing pickup orders won&apos;t change. You can reactivate the listing later.</p>
+          {mutationError ? <p className="mt-5 rounded-[var(--farmer-radius-control)] border border-[#efcfca] bg-[var(--farmer-danger-bg)] p-4 font-medium text-[var(--farmer-danger-text)]" role="alert">{mutationError}</p> : null}
+          <div className="mt-8 flex flex-wrap justify-end gap-3 border-t border-[var(--farmer-border)] pt-5">
+            <Link className="inline-flex min-h-11 items-center rounded-[var(--farmer-radius-control)] border border-[var(--farmer-border)] bg-white px-5 font-semibold text-[var(--farmer-green-800)] transition-colors hover:bg-[var(--farmer-sage-50)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--farmer-green-700)]" href={`/farmer/products/${product.id}`}>Keep active</Link>
+            <button className="inline-flex min-h-11 items-center rounded-[var(--farmer-radius-control)] bg-[var(--farmer-danger-text)] px-5 font-semibold text-white shadow-sm transition-colors hover:bg-[#74302a] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--farmer-danger-text)]" disabled={isSubmitting} onClick={() => void confirmDeactivation()} type="button">{isSubmitting ? "Deactivating..." : "Deactivate product"}</button>
+          </div>
+        </section>
+
+        <aside className="rounded-[var(--farmer-radius-card)] border border-[var(--farmer-border)] bg-[var(--farmer-surface)] p-6 shadow-[0_1px_2px_rgba(23,61,45,0.03)]">
+          <p className="text-sm font-semibold tracking-[0.14em] text-[var(--farmer-green-700)]">PRODUCT AFFECTED</p>
+          <h2 className="mt-4 text-2xl font-semibold text-[var(--farmer-text)]">{product.name}</h2>
+          <p className="mt-3 text-[15px] text-[var(--farmer-muted)]">{formatEtbPerUnit(product.priceEtb, product.unit)} · {product.stockQuantity} {product.unit} in stock</p>
+          <div className="mt-5"><ProductStatusBadge isActive={product.isActive} /></div>
+        </aside>
+      </div>
+    </div>
+  );
+}

@@ -69,7 +69,13 @@ export default function OrderReview() {
   }
 
   useEffect(() => {
-    loadCart();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadCart();
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const total = useMemo(() => lines.reduce((sum, line) => sum + line.lineTotalEtb, 0), [lines]);

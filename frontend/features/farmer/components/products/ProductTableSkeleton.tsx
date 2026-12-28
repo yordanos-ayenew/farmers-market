@@ -1,0 +1,3 @@
+export function ProductTableSkeleton() {
+  return <div aria-busy="true" aria-label="Loading products" className="animate-pulse overflow-hidden rounded-[var(--farmer-radius-card)] border border-[var(--farmer-border)] bg-[var(--farmer-surface)] shadow-[0_1px_2px_rgba(23,61,45,0.03)]"><div className="h-14 bg-[var(--farmer-sage-50)]" /><div className="divide-y divide-[var(--farmer-border)]">{Array.from({ length: 4 }, (_, index) => <div className="flex items-center gap-4 px-5 py-5" key={index}><div className="size-12 rounded-xl bg-[var(--farmer-sage-100)]" /><div className="flex-1 space-y-2"><div className="h-4 w-40 rounded bg-[var(--farmer-sage-100)]" /><div className="h-3 w-24 rounded bg-[var(--farmer-sage-50)]" /></div></div>)}</div></div>;
+}

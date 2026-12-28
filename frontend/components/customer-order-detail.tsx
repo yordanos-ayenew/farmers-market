@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { cancelCustomerOrder, getCustomerOrderById } from "@/lib/cart-storage";
 import { mockProducts, mockUsers, type MockOrder } from "@/lib/mock-data";
 import { PinIcon } from "@/components/icons/market-icons";
@@ -30,7 +30,7 @@ export default function CustomerOrderDetail({ orderId }: { orderId: string }) {
   const [cancelling, setCancelling] = useState(false);
   const [actionMessage, setActionMessage] = useState<{ kind: "success" | "error"; text: string } | null>(null);
 
-  function loadOrder() {
+  const loadOrder = useCallback(() => {
     setLoading(true);
     setError(null);
     try {
@@ -41,11 +41,17 @@ export default function CustomerOrderDetail({ orderId }: { orderId: string }) {
     } finally {
       setLoading(false);
     }
-  }
+  }, [orderId]);
 
   useEffect(() => {
-    loadOrder();
-  }, [orderId]);
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadOrder();
+    });
+    return () => {
+      active = false;
+    };
+  }, [loadOrder]);
 
   function handleConfirmCancel() {
     if (!order || cancelling) return;

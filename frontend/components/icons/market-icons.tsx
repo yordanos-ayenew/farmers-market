@@ -3,7 +3,22 @@ import type { SVGProps } from "react";
 type IconProps = SVGProps<SVGSVGElement>;
 
 export function LeafMark(props: IconProps) {
-  return <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}><path d="M19.7 4.3C12.4 3.8 6.1 6.5 6.1 12.5c0 3.8 2.7 6.2 6.1 6.2 5.2 0 7.5-5.8 7.5-14.4Z" fill="currentColor"/><path d="M4.5 20c2.1-4.8 5.5-8.1 10.1-10.3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg>;
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M12 21V10" />
+      <path d="M12 13C7 13 4 10 4 5c5 0 8 3 8 8Z" />
+      <path d="M12 10c0-4 2.5-7 8-7 0 5-3 8-8 8" />
+    </svg>
+  );
 }
 
 export function SearchIcon(props: IconProps) {
